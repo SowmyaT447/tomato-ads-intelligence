@@ -67,7 +67,10 @@ A read-only FastAPI analyst that accepts natural-language business questions and
 - SQL validation and table allowlisting.
 - Read-only database access.
 
-**Evaluation:** 20/20 headline checks passed (100% SQL accuracy). The final evaluation reused cached AI responses, with zero new API calls. This validates the recorded responses and should not be interpreted as 20 fresh live API executions.
+**Evaluation status (26 Dec 2026):** The stored cached evaluation contains 20/20 headline-value matches, but it reused cached responses and made zero fresh API calls. A later uncached live run completed 7 numerical checks, all correct, before Groq's daily request quota was exhausted (HTTP 429, 100/100 requests). The remaining 13 questions were blocked and are not scored as incorrect. A complete 20-question live accuracy result is therefore **not yet verified**. See [M6 evaluation notes](reports/M6_progress.md) and the [live evaluation runner](scripts/evaluate_live_api.py).
+
+- Live API: https://tomato-ads-ai-analyst.onrender.com
+- Swagger/OpenAPI: https://tomato-ads-ai-analyst.onrender.com/docs
 
 ### 5. Bonus decision-support tools
 
