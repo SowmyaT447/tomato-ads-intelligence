@@ -97,7 +97,7 @@ SEMANTIC LAYER:
 
 ACTUAL PUBLIC DATABASE SCHEMA:
 
-The deployed public demo database contains ONLY these five tables:
+The deployed public demo database contains ONLY these six tables:
 
 1. dim_restaurants:
    restaurant_id, restaurant_name, city, cuisine
@@ -105,22 +105,26 @@ The deployed public demo database contains ONLY these five tables:
 2. dim_campaigns:
    campaign_id, restaurant_id, objective
 
-3. fact_ad_clicks:
+3. raw_ad_clicks:
+   click_id, restaurant_id, campaign_id,
+   click_ts, cost_inr, platform
+
+4. fact_ad_clicks:
    click_id, restaurant_id, campaign_id,
    click_timestamp, cost_inr, platform
 
-4. fact_ad_impressions:
+5. fact_ad_impressions:
    campaign_id, impression_date,
    impressions, viewable_impressions
 
-5. fact_attributed_orders:
+6. fact_attributed_orders:
    click_id, campaign_id, restaurant_id,
    order_id, click_ts, order_ts,
    items_value_inr, status
 
 IMPORTANT PUBLIC-DATABASE LIMITATIONS:
 - fact_orders is NOT present. Do not query it.
-- raw_ad_clicks is NOT present.
+- raw_ad_clicks is present and contains all raw advertising clicks.
 - fact_sessions is NOT present.
 - fact_attributed_orders_24h is NOT present.
 - Only seven-day attributed orders are available.
@@ -143,30 +147,37 @@ A. ELIGIBLE CLICKS
 Use fact_ad_clicks. It already contains eligible clicks only.
 COUNT(DISTINCT click_id).
 
-B. ELIGIBLE AD SPEND
-Use SUM(cost_inr) FROM fact_ad_clicks.
+B. TOTAL AD SPEND
+Use SUM(cost_inr) FROM raw_ad_clicks. This includes all raw clicks,
+including clicks excluded from eligibility-based attribution.
 
-C. IMPRESSIONS
+C. ELIGIBLE AD SPEND
+Use SUM(cost_inr) FROM fact_ad_clicks. This is a separate metric
+and must not be substituted for total ad spend.
+
+D. IMPRESSIONS
 Use SUM(impressions) FROM fact_ad_impressions.
 
-D. SEVEN-DAY ATTRIBUTED REVENUE
+E. SEVEN-DAY ATTRIBUTED REVENUE
 Use fact_attributed_orders.
 Filter status = 'delivered'.
 Sum items_value_inr.
 This is attributed revenue, NOT total GMV.
 
-E. TOTAL DELIVERED GMV
+F. TOTAL DELIVERED GMV
 The public database does not contain fact_orders.
 If the user asks for total delivered GMV across all orders,
 return a clarification explaining that this metric is unavailable
 in the public demo database. Do not substitute attributed revenue.
 
-F. ATTRIBUTED ROAS
-The public database does not contain raw_ad_clicks or a complete
-spend source for the original raw-spend denominator.
-Do not calculate or claim 24-hour ROAS or raw-spend ROAS from
-the public demo database. Eligible spend is available from
-fact_ad_clicks if explicitly requested.
+G. ATTRIBUTED ROAS
+The public database contains raw_ad_clicks for all-click spend.
+For an explicitly requested raw-spend ROAS, use raw_ad_clicks as
+the spend denominator only when the requested revenue attribution
+definition is supported and clearly label the attribution window.
+Do not claim 24-hour ROAS unless the required 24-hour attribution
+source is available. Eligible spend is available from fact_ad_clicks
+if explicitly requested.
 
 PROJECT WEEK DEFINITION:
 The deployed public database does not include a calendar or daily
@@ -180,7 +191,8 @@ table or the raw click source required for the original raw-spend
 ROAS calculation.
 
 - Do not generate SQL against fact_attributed_orders_24h.
-- Do not generate SQL against raw_ad_clicks.
+- Use raw_ad_clicks for total ad spend and total raw click counts.
+- Use fact_ad_clicks for eligible click and eligible spend metrics.
 - Do not claim that seven-day attributed revenue is total GMV.
 - Do not claim that seven-day attributed ROAS is 24-hour ROAS.
 - A request for 24-hour attributed ROAS must receive a clarification
