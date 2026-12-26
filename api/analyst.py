@@ -3,6 +3,7 @@ import json
 import re
 import tomllib
 import math
+import os
 from pathlib import Path
 
 import yaml
@@ -29,13 +30,13 @@ MODEL = "openai/gpt-oss-120b"
 
 def load_client():
 
-    if not SECRETS_PATH.exists():
-        raise FileNotFoundError("Groq secrets file not found.")
+    api_key = os.getenv("GROQ_API_KEY")
 
-    with open(SECRETS_PATH, "rb") as file:
-        secrets = tomllib.load(file)
-
-    api_key = secrets.get("GROQ_API_KEY")
+    # Local development fallback: Streamlit secrets file.
+    if not api_key and SECRETS_PATH.exists():
+        with open(SECRETS_PATH, "rb") as file:
+            secrets = tomllib.load(file)
+        api_key = secrets.get("GROQ_API_KEY")
 
     if not api_key:
         raise ValueError("Groq API key is missing.")
