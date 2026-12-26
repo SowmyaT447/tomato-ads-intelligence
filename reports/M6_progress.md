@@ -52,6 +52,13 @@ The quota failure is an external model-provider limit, not evidence that the 13 
 - Attributed ROAS is not incremental ROAS.
 - SQL safety tests are targeted validations, not a complete security certification.
 
+### Provider resilience update (26 December 2026)
+
+- Added a Groq-primary / Gemini-fallback provider path in `api/analyst.py`.
+- Added the OpenAI-compatible client dependency and configured Gemini through the Render `GEMINI_API_KEY` secret.
+- The new fallback code is committed to GitHub. It still requires a successful latest Render deployment and one controlled live fallback test; do not describe failover as live-verified until that test passes.
+- No API keys are stored in the repository.
+
 ## Deployment status
 
 - Streamlit ads-team dashboard: publicly deployed.
