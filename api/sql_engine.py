@@ -13,18 +13,11 @@ PUBLIC_DB = PROJECT_DIR / "database" / "tomato_ads_public.duckdb"
 DB_PATH = DEPLOYMENT_DB if DEPLOYMENT_DB.exists() else PUBLIC_DB
 
 ALLOWED_TABLES = {
-   "fact_ad_clicks",
-    "raw_ad_clicks",
+    "fact_ad_clicks",
     "fact_ad_impressions",
     "fact_attributed_orders",
-    "fact_attributed_orders_24h",
-    "fact_orders",
-    "fact_sessions",
     "dim_restaurants",
     "dim_campaigns",
-    "raw_campaigns",
-    "dim_calendar",
-    "fact_city_calendar",
 }
 
 FORBIDDEN_KEYWORDS = {
