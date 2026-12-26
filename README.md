@@ -18,7 +18,10 @@ The project analyzes six months of advertising, orders, restaurant and session d
 - Week 21 GMV declined by 0.71% compared with week 20. The descriptive decomposition identifies average order value as the largest contributor.
 
 **Measurement caveat:** Attributed ROAS is not incremental ROAS. The observational incrementality analysis did not establish a statistically significant causal lift.
+## Live dashboards
 
+- [Ads Team Performance Dashboard](https://tomato-ads-intelligence-ysekdtmpnfp64wlulxmwms.streamlit.app/)
+- [Restaurant Performance Dashboard](https://tomato-ads-intelligence-ysekdtmpnfp64wlulxmwms.streamlit.app/Restaurant_Performance)
 ## Project components
 
 ### 1. Data engineering and quality
