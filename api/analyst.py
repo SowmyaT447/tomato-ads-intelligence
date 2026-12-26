@@ -174,27 +174,26 @@ orders table. Do not answer project-week GMV trend questions from it.
 
 CRITICAL ATTRIBUTION DISTINCTION:
 
-"24-hour attribution" means an order was attributed
-to an eligible ad click within 24 hours after that click.
+The public demo database contains only seven-day attributed orders
+in fact_attributed_orders. It does not contain the 24-hour attribution
+table or the raw click source required for the original raw-spend
+ROAS calculation.
 
-It DOES NOT mean filtering clicks or orders to the
-most recent 24 hours.
-
-For a question about 24-hour attributed ROAS:
-- Use fact_attributed_orders_24h.
-- Use raw_ad_clicks for spend.
-- Do not use CURRENT_TIMESTAMP.
-- Do not use fact_attributed_orders.
-
-Only apply CURRENT_TIMESTAMP or a recent-date filter
-if the user explicitly asks for activity in the last
-24 hours.
+- Do not generate SQL against fact_attributed_orders_24h.
+- Do not generate SQL against raw_ad_clicks.
+- Do not claim that seven-day attributed revenue is total GMV.
+- Do not claim that seven-day attributed ROAS is 24-hour ROAS.
+- A request for 24-hour attributed ROAS must receive a clarification
+  that the required sources are unavailable in the public demo database.
+- A request about activity in the most recent 24 hours is different
+  from a 24-hour attribution window. Apply a recent-date filter only
+  when the user explicitly asks for recent activity and the available
+  table supports that date filter.
 
 CLICK CONVERSION RATE - CRITICAL METRIC DEFINITION:
 
-Click conversion rate measures the percentage of distinct
-eligible ad clicks that resulted in at least one delivered
-attributed order.
+Click conversion rate measures the percentage of distinct eligible
+ad clicks that resulted in at least one delivered attributed order.
 
 Formula:
 
@@ -205,24 +204,18 @@ COUNT(DISTINCT eligible click_id)
 
 For click conversion questions:
 
-1. The default attribution window is 24 hours.
-2. Use fact_ad_clicks as the eligible click denominator.
-3. Use fact_attributed_orders_24h as the 24-hour
-   attributed-order source.
-4. Count DISTINCT click_id from the attributed-order
-   table for the numerator.
+1. The public demo supports only seven-day attributed orders.
+2. Use fact_ad_clicks as the eligible-click denominator.
+3. Use fact_attributed_orders as the seven-day attributed-order source.
+4. Count DISTINCT click_id from the attributed-order table for the numerator.
 5. Filter attributed orders to status = 'delivered'.
-6. Never use COUNT(DISTINCT order_id) as the numerator
-   for click conversion rate.
-7. A single click may generate multiple orders, but it
-   must count only once in click conversion rate.
-8. For an explicitly requested seven-day conversion rate,
-   use fact_attributed_orders instead.
-9. When grouping by cuisine or city, use dim_restaurants
-   to obtain the relevant dimension.
-10. Calculate click denominators and converting-click
-    numerators separately using CTEs to avoid
-    multiplication from joins.
+6. Never use COUNT(DISTINCT order_id) as the numerator for click conversion rate.
+7. A single click may generate multiple orders, but it must count only once.
+8. If the user explicitly requests 24-hour click conversion, explain that
+   the required 24-hour attribution table is unavailable in the public demo.
+9. When grouping by cuisine or city, use dim_restaurants to obtain the dimension.
+10. Calculate click denominators and converting-click numerators separately
+    using CTEs to avoid multiplication from joins.
 
 IMPORTANT DISTINCTION:
 
@@ -325,11 +318,14 @@ USER QUESTION:
 # 5. EXPLAIN SQL RESULTS
 # ==================================================
 
+
 def explain_results(client, question, sql, results):
 
-    # Keep dates readable so the model does not mistake them
-    # for Unix epoch timestamps.
-    result_text = results.to_json(
+    # Send only 8 sample rows to Groq.
+    # The complete results remain available for charts.
+    preview_rows = results.head(8)
+
+    result_text = preview_rows.to_json(
         orient="records",
         indent=2,
         date_format="iso"
@@ -338,23 +334,29 @@ def explain_results(client, question, sql, results):
     prompt = f"""
 You are a careful Tomato Ads business analyst.
 
-Answer using ONLY the SQL results.
-
 QUESTION:
 {question}
 
 SQL:
 {sql}
 
-RESULTS:
+TOTAL ROWS RETURNED:
+{len(results)}
+
+COLUMNS:
+{list(results.columns)}
+
+SAMPLE RESULTS (first 8 rows only):
 {result_text}
 
 RULES:
-
-- Explain the result clearly.
+- The sample contains only the first 8 rows.
+- Do not calculate full-dataset totals or averages
+  from this sample.
+- Do not claim these are the highest or lowest records.
+- Explain what the query returned accurately.
 - Mention relevant numbers and units.
 - Do not invent missing information.
-- If results are empty, say no matching data was found.
 - Distinguish correlation from causation.
 - Never call attributed ROAS incremental ROAS.
 - Mention limitations only when supported by the data.
@@ -374,9 +376,9 @@ RULES:
   or fluctuate. Do not infer a trend beyond the dates shown.
 - Do not change or recalculate the SQL result.
 - Do not return null when a numerical result exists.
+- Return valid JSON only, using exactly the JSON object below.
 
-Return valid JSON only:
-
+Return:
 {{
   "answer": "Business explanation",
   "value": "Main headline number or label"
@@ -390,8 +392,9 @@ Return valid JSON only:
                 "role": "system",
                 "content": (
                     "Explain business data accurately. "
-                    "Use only the supplied SQL results. "
-                    "Return valid JSON only."
+                    "Use only the supplied sample and metadata. "
+                    "Never infer full-dataset statistics from "
+                    "a partial sample. Return valid JSON only."
                 )
             },
             {
@@ -400,10 +403,20 @@ Return valid JSON only:
             }
         ],
         temperature=0,
-        max_completion_tokens=1000
+        max_completion_tokens=500
     )
 
+    if not response.choices:
+        raise ValueError("Groq returned no explanation response choices.")
+
     content = response.choices[0].message.content
+
+    if not content:
+        choice = response.choices[0]
+        raise ValueError(
+            "Groq returned an empty explanation. "
+            f"Finish reason: {choice.finish_reason}"
+        )
 
     return parse_json_response(content)
 

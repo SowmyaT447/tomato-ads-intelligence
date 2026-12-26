@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Any
@@ -66,7 +65,6 @@ def home():
 
 @app.post("/api/ask", response_model=AskResponse)
 def ask_question(request: AskRequest):
-
     try:
         result = ask_analyst(request.question)
 
