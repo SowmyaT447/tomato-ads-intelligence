@@ -14,9 +14,9 @@ This project analyses Tomato Ads' Boost advertising performance across nine citi
 
 The analysis found that eligible advertising activity generated **804,508 eligible clicks** from approximately **35.09 million impressions**, with eligible advertising spend of approximately **₹77.71 lakh**. Using a seven-day attribution window, 50,726 delivered orders were attributed to eligible ad clicks, generating approximately **₹2.92 crore in attributed revenue** and a **3.76x attributed ROAS**.
 
-A separate investigation of Kolkata identified a **20.91% GMV decline in project Week 21** compared with project Week 20. Conversion-rate deterioration accounted for the largest share of the decline in the Shapley decomposition. An unusually high UPI payment-failure rate was also observed among Android app version 7.4.0 users. This is an observational association requiring further engineering validation, not proof of a software defect.
+A separate investigation of Kolkata identified a **20.91% GMV decline in project Week 21** compared with project Week 20. Conversion-rate deterioration accounted for the largest share of the decline in the Shapley decomposition. An unusually high UPI payment-failure rate was also observed among Android app version 7.4.0 users. A counterfactual estimate suggests approximately **591 excess failed UPI orders**, representing roughly **₹3.48 lakh** or **88%** of Kolkata's GMV decline. This estimate assumes the affected version would otherwise have had the 1.54% UPI failure rate observed among other Android versions and that affected customers did not complete replacement orders through another route. It is an assumption-based estimate, not proof that the app version caused the GMV decline.
 
-The incrementality analysis estimated a positive difference-in-differences effect, but it was not statistically significant. Therefore, the analysis does not establish that the advertising rollout caused an increase in GMV.
+The updated incrementality analysis estimated +₹4,117.62 delivered GMV per treated city-day (p = 0.1904; 95% CI: −₹2,518.99 to +₹10,754.24). Scaled across 224 observed treated post-period city-days, this corresponds to an estimated ₹9.22 lakh incremental GMV and 1,891 incremental delivered orders. Estimated incremental ROAS was 0.48x (95% CI: −0.30x to 1.26x). The effect is not statistically significant, so the analysis does not establish that the advertising rollout caused an increase in GMV.
 
 The project also includes interactive dashboards, a GenAI analyst, a budget allocation scenario tool, a GMV forecasting model, and a daily anomaly detection tool.
 
@@ -132,24 +132,37 @@ A Difference-in-Differences (DiD) approach was used.
 
 | Measure | Result |
 |---|---:|
-| Estimated DiD effect | +₹4,117.62 daily GMV per early-launch city |
-| p-value | 0.1525 |
-| 95% confidence interval | -₹1,523.10 to ₹9,758.35 |
-| Parallel-trends interaction p-value | 0.7730 |
-| HAC gap-trend p-value | 0.2876 |
+**Updated reproducible model results** (from `analysis/incremental.py`):
+
+| Measure | Result |
+|---|---:|
+| Delivered GMV DiD effect per treated city-day | +₹4,117.62 |
+| GMV p-value | 0.1904 |
+| GMV 95% confidence interval per city-day | −₹2,518.99 to +₹10,754.24 |
+| Observed treated post-period city-days | 224 |
+| Scaled estimated incremental GMV | ₹9,22,347.80 |
+| Scaled GMV 95% confidence interval | −₹5,64,254.44 to +₹24,08,950.04 |
+| Delivered-orders effect per treated city-day | +8.44 |
+| Delivered-orders p-value | 0.0709 |
+| Scaled estimated incremental delivered orders | 1,891.40 |
+| Early-city post-period ad spend | ₹19,04,663.64 |
+| Incremental ROAS | **0.48x** |
+| Incremental ROAS 95% confidence interval | −0.30x to +1.26x |
+
+The model uses city and date fixed effects with standard errors clustered by city and a small-sample t-based inference option. The earlier pre-trend diagnostics remain separate: the initial interaction p-value was 0.7730; the HAC gap-trend p-value was 0.2876 (estimated daily gap trend ₹62.10; 95% CI −₹52.35 to +₹176.55).
 
 A placebo test using a false treatment date of 1 May 2026 estimated +₹2,402.50 daily GMV, with a p-value of 0.4158.
 
 ### 5.4 Interpretation and Limitations
 
-The estimated DiD effect is positive, but the result is not statistically significant at conventional significance levels. The confidence interval includes zero.
+The updated estimated DiD effect is positive, but it is not statistically significant at conventional significance levels. The confidence interval includes zero. The 0.48x incremental ROAS is an uncertain point estimate, not a confirmed return. The scaled totals multiply the city-day coefficient and its confidence interval by the 224 observed treated post-period city-day rows.
 
 The analysis also has important limitations:
 
-- Only nine city-level clusters are available.
+- Only nine city-level clusters are available, making cluster-robust inference fragile.
 - The rollout was not randomised.
 - City-specific changes may influence GMV.
-- Conventional cluster-robust inference is unreliable with so few clusters.
+- Missing city-days are not automatically inserted as zero-valued observations in the current implementation.
 - Only one placebo date was tested.
 
 **Conclusion:** The analysis does not establish a statistically significant causal GMV lift from the early advertising rollout. Further controlled experimentation would be required to measure incremental impact reliably.
@@ -207,7 +220,13 @@ The results show a strong association between app version 7.4.0 and elevated UPI
 
 The 9.31% delivered-order conversion rate and 64.47% UPI payment-failure rate are different measures and should not be treated as interchangeable.
 
-### 6.4 Recommendations
+### 6.4 Counterfactual Estimate of Potential GMV Impact
+
+A counterfactual calculation estimates that approximately **591 excess failed UPI orders** occurred among Android 7.4.0 users. Their estimated value is approximately **₹3.48 lakh**, equivalent to roughly **88%** of Kolkata's ₹3,96,176 Week 21 GMV decline.
+
+This estimate assumes that, absent the suspected version-specific issue, Android 7.4.0 UPI orders would have experienced the **1.54% failure rate observed among other Android versions**. It also assumes that affected customers did not successfully reorder using another payment method or channel. The calculation is therefore a scenario-based estimate of potential exposure, not a measured causal contribution to the GMV decline. It should not be added to the Shapley decomposition as an independently measured component.
+
+### 6.5 Recommendations
 
 1. Investigate payment gateway response codes for Android version 7.4.0.
 2. Compare gateway logs and transaction traces across app versions.
@@ -218,7 +237,7 @@ The 9.31% delivered-order conversion rate and 64.47% UPI payment-failure rate ar
 
 **Important limitation:** The analysis identifies an observational pattern. It does not prove that version 7.4.0 caused the payment failures.
 
-### 6.5 Overall Project Week 21 Context
+### 6.6 Overall Project Week 21 Context
 
 The overall project-wide GMV comparison is different from the Kolkata-specific investigation.
 
@@ -440,8 +459,8 @@ The most important findings are:
 
 - Seven-day attributed ROAS of 3.76x.
 - A 20.91% GMV decline in Kolkata during project Week 21, driven primarily by conversion-rate deterioration.
-- A notable UPI payment-failure pattern associated with Android app version 7.4.0, requiring further validation.
-- No statistically significant causal GMV lift established by the observational DiD analysis.
+- A notable UPI payment-failure pattern associated with Android app version 7.4.0; a counterfactual estimate suggests approximately 591 excess failed UPI orders worth ₹3.48 lakh, subject to explicit assumptions and engineering validation.
+- An observational DiD estimate of 0.48x incremental ROAS, with confidence intervals spanning zero and no statistically significant causal GMV lift established.
 - Successful 20/20 cached GenAI SQL evaluation.
 - Additional budget optimization, GMV forecasting and anomaly detection capabilities.
 
