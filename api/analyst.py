@@ -9,6 +9,7 @@ from pathlib import Path
 
 import yaml
 from groq import Groq
+from openai import OpenAI
 
 from api.sql_engine import execute_read_only_sql
 
@@ -22,27 +23,49 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 SECRETS_PATH = PROJECT_DIR / ".streamlit" / "secrets.toml"
 SEMANTIC_PATH = PROJECT_DIR / "config" / "semantic_layer.yaml"
 
-MODEL = "openai/gpt-oss-120b"
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
 
 # ==================================================
 # 2. LOAD API KEY AND SEMANTIC LAYER
 # ==================================================
 
-def load_client():
-
-    api_key = os.getenv("GROQ_API_KEY")
-
-    # Local development fallback: Streamlit secrets file.
-    if not api_key and SECRETS_PATH.exists():
+def load_clients():
+    secrets = {}
+    if SECRETS_PATH.exists():
         with open(SECRETS_PATH, "rb") as file:
             secrets = tomllib.load(file)
-        api_key = secrets.get("GROQ_API_KEY")
+    groq_key = os.getenv("GROQ_API_KEY") or secrets.get("GROQ_API_KEY")
+    gemini_key = os.getenv("GEMINI_API_KEY") or secrets.get("GEMINI_API_KEY")
+    clients = []
+    if groq_key:
+        clients.append(("Groq", Groq(api_key=groq_key), GROQ_MODEL))
+    if gemini_key:
+        clients.append(("Gemini", OpenAI(api_key=gemini_key, base_url=GEMINI_BASE_URL), GEMINI_MODEL))
+    if not clients:
+        raise ValueError("No AI provider API key is configured.")
+    return clients
 
-    if not api_key:
-        raise ValueError("Groq API key is missing.")
 
-    return Groq(api_key=api_key)
+def create_chat_completion(messages, max_tokens):
+    errors = []
+    for provider_name, client, model in load_clients():
+        try:
+            print(f"AI PROVIDER ATTEMPT: {provider_name} ({model})")
+            response = client.chat.completions.create(
+                model=model, messages=messages, temperature=0,
+                max_completion_tokens=max_tokens
+            )
+            if not response.choices or not response.choices[0].message.content:
+                raise ValueError(f"{provider_name} returned an empty response.")
+            print(f"AI PROVIDER SUCCESS: {provider_name}")
+            return response
+        except Exception as error:
+            print(f"AI PROVIDER ERROR ({provider_name}): {type(error).__name__}: {error}")
+            errors.append(f"{provider_name}: {type(error).__name__}: {error}")
+    raise RuntimeError("All configured AI providers failed. " + " | ".join(errors))
 
 
 def load_semantic_layer():
@@ -288,8 +311,7 @@ USER QUESTION:
 {question}
 """
 
-    response = client.chat.completions.create(
-        model=MODEL,
+    response = create_chat_completion(
         messages=[
             {
                 "role": "system",
@@ -304,8 +326,8 @@ USER QUESTION:
                 "content": prompt
             }
         ],
-        temperature=0,
-        max_completion_tokens=4000
+        ],
+        max_tokens=4000
     )
 
     if not response.choices:
@@ -397,8 +419,7 @@ Return:
 }}
 """
 
-    response = client.chat.completions.create(
-        model=MODEL,
+    response = create_chat_completion(
         messages=[
             {
                 "role": "system",
@@ -414,8 +435,8 @@ Return:
                 "content": prompt
             }
         ],
-        temperature=0,
-        max_completion_tokens=500
+        ],
+        max_tokens=500
     )
 
     if not response.choices:
@@ -723,7 +744,7 @@ def ask_analyst(question):
 
     try:
 
-        client = load_client()
+        load_clients()
         semantic_layer = load_semantic_layer()
 
     except Exception as error:
