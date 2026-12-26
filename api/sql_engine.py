@@ -8,7 +8,9 @@ from sqlglot import exp
 
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = PROJECT_DIR / "database" / "tomato_ads_deployment.duckdb"
+DEPLOYMENT_DB = PROJECT_DIR / "database" / "tomato_ads_deployment.duckdb"
+PUBLIC_DB = PROJECT_DIR / "database" / "tomato_ads_public.duckdb"
+DB_PATH = DEPLOYMENT_DB if DEPLOYMENT_DB.exists() else PUBLIC_DB
 
 ALLOWED_TABLES = {
    "fact_ad_clicks",
