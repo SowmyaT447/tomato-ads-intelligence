@@ -62,7 +62,8 @@ Overall GMV increased from ₹17,249,386 in Week 20 to ₹17,364,122 in Week 21,
 A read-only FastAPI analyst that accepts natural-language business questions and generates SQL against approved analytical tables.
 
 - API endpoint: `POST /api/ask`
-- LLM: Groq `openai/gpt-oss-120b`
+- Primary LLM: Groq `openai/gpt-oss-120b`; automatic fallback: Gemini `gemini-3.8-flash` via the OpenAI-compatible API.
+   - Provider keys are configured as Render secrets (`GROQ_API_KEY` and `GEMINI_API_KEY`); never commit API keys.
 - Analytical database: DuckDB
 - SQL validation and table allowlisting.
 - Read-only database access.
@@ -162,4 +163,4 @@ The demonstration database still contains detailed advertising event records and
 
 ## Technology stack
 
-Python, Pandas, NumPy, DuckDB, SQL, Streamlit, Plotly, FastAPI, SQLGlot and Groq.
+Python, Pandas, NumPy, DuckDB, SQL, Streamlit, Plotly, FastAPI, SQLGlot, Groq and the OpenAI-compatible Gemini client.
