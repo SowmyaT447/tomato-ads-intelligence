@@ -409,7 +409,39 @@ Return valid JSON only:
 
 
 # ==================================================
-# 6. EXTRACT HEADLINE VALUE FROM DUCKDB
+# 6. BUILD A SAFE FALLBACK EXPLANATION
+# ==================================================
+
+def build_fallback_explanation(question, results):
+    """
+    Provide a deterministic response from DuckDB output when
+    the separate AI explanation call is unavailable.
+    Do not invent totals or business interpretations.
+    """
+    row_count = len(results)
+    columns = ", ".join(str(column) for column in results.columns)
+
+    if row_count == 1:
+        values = results.iloc[0].to_dict()
+        details = "; ".join(
+            f"{column}: {value}"
+            for column, value in values.items()
+        )
+        return (
+            f"The query completed successfully and returned one row. "
+            f"Results: {details}."
+        )
+
+    return (
+        f"The query completed successfully and returned {row_count} rows "
+        f"with these fields: {columns}. The chart data is included in the "
+        f"response. The AI narrative service was unavailable, so no further "
+        f"interpretation is provided."
+    )
+
+
+# ==================================================
+# 7. EXTRACT HEADLINE VALUE FROM DUCKDB
 # ==================================================
 
 def extract_headline_value(results):
@@ -810,14 +842,14 @@ def ask_analyst(question):
 
     except Exception as error:
 
-        print("EXPLANATION ERROR:", str(error))
+        print(
+            "EXPLANATION ERROR:",
+            type(error).__name__,
+            repr(error)
+        )
 
         return {
-            "answer": (
-                "The SQL query executed successfully. "
-                "The database result is available, but the "
-                "AI explanation service is temporarily unavailable."
-            ),
+            "answer": build_fallback_explanation(question, results),
             "value": headline_value,
             "sql": sql,
             # Chart generation depends on the SQL result, not on
