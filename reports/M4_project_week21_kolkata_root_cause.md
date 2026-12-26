@@ -62,7 +62,17 @@ The failure rate for Android 7.4.0 UPI orders is substantially higher than the o
 
 This provides a strong lead that UPI payment failures associated with Android 7.4.0 contributed to the conversion decline.
 
-## 5. Likely explanation and limitations
+## 5. Estimated impact and assumptions
+
+Using the 1.54% baseline UPI failure rate observed across the comparison Android versions, the estimated excess failed UPI orders on Android 7.4.0 are approximately 591.
+
+- **Estimated excess failed orders:** approximately 591.
+- **Estimated value at risk:** approximately ₹3.48 lakh.
+- **Share of Kolkata's ₹3,96,176 GMV decline:** approximately 88%.
+
+This is a counterfactual estimate, not an observed recovered-revenue amount or a causal proof. It assumes that the 1.54% comparison failure rate is a reasonable baseline for Android 7.4.0 UPI orders and that affected customers did not successfully reorder through another payment method or channel. The estimate should be validated against payment gateway logs, retry/reorder journeys and transaction-level response codes.
+
+## 6. Likely explanation and limitations
 
 The evidence points to a payment-related issue associated with UPI transactions on Android 7.4.0 as a likely contributor to Kolkata's Week 21 conversion decline.
 
@@ -70,7 +80,7 @@ However, the available analysis is observational. It does not establish that the
 
 Further validation is required using payment gateway logs, transaction response codes, app release and rollout records, and affected-user traces.
 
-## 6. Recommended actions
+## 7. Recommended actions
 
 1. Ask the payments and Android engineering teams to investigate UPI transaction failures on Android 7.4.0 in Kolkata.
 2. Compare payment gateway response codes and failure reasons across app versions.
@@ -79,8 +89,8 @@ Further validation is required using payment gateway logs, transaction response 
 5. Consider a targeted rollback or mitigation only after engineering validation.
 6. Monitor conversion rate, UPI payment success rate and GMV by city, platform and app version.
 
-## 7. Conclusion
+## 8. Conclusion
 
 Kolkata's Week 21 GMV decline was primarily conversion-led. The largest decomposition contribution came from conversion rate, while segment analysis identified an unusually high UPI payment-failure rate among Android 7.4.0 orders.
 
-This investigation narrows the anomaly from a broad GMV decline to a specific payment-method and app-version segment, providing a clear direction for technical validation and business action.
+The estimated 591 excess failed UPI orders and approximately ₹3.48 lakh at-risk value provide a quantified investigation priority, subject to the stated assumptions. This narrows the anomaly from a broad GMV decline to a specific payment-method and app-version segment, while retaining the distinction between association and causation.
