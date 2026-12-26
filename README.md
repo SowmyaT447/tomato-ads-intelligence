@@ -139,6 +139,12 @@ The demonstration database still contains detailed advertising event records and
 - The Kolkata app-version and payment-method findings are observational associations requiring technical validation.
 - Forecasts and anomaly alerts rely on historical patterns and require business validation.
 
+## Data dictionary and SQL traceability
+
+- [Data dictionary and metric definitions](docs/data_dictionary.md)
+- [M2 SQL query traceability index](reports/M2_SQL_query_index.md)
+- [Additional not-null and relationship checks](sql/05_required_not_null_tests.sql)
+
 ## Project reports
 
 - [Kolkata Week 21 Root-Cause Investigation](reports/M4_project_week21_kolkata_root_cause.md)
