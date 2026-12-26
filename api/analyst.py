@@ -766,11 +766,33 @@ def ask_analyst(question):
 
         print("SQL GENERATION ERROR:", str(error))
 
+        # Surface provider throttling honestly. Rephrasing cannot
+        # resolve a daily model-provider quota limit.
+        error_text = str(error).lower()
+        status_code = getattr(error, "status_code", None)
+        is_rate_limited = (
+            status_code == 429
+            or "rate limit" in error_text
+            or "requests per day" in error_text
+            or "too many requests" in error_text
+        )
+
+        if is_rate_limited:
+            answer = (
+                "The AI model provider has temporarily reached its request "
+                "limit. The question was not evaluated and no SQL or result "
+                "was generated. Please try again after the provider quota "
+                "resets."
+            )
+        else:
+            answer = (
+                "I couldn't generate an answer because the AI analyst "
+                "service encountered a temporary error. Please try again "
+                "later."
+            )
+
         return {
-            "answer": (
-                "I couldn't generate an answer for this question. "
-                "Please try rephrasing it."
-            ),
+            "answer": answer,
             "value": None,
             "sql": None
         }
