@@ -1,64 +1,77 @@
 # Tomato Ads Intelligence
 
-**Ads performance analytics, incrementality investigation and GenAI-powered business intelligence.**
+**End-to-end advertising analytics, incrementality investigation and GenAI-powered business intelligence.**
 
-An end-to-end analytics project investigating Tomato Boost advertising across nine Indian cities, with campaign measurement, restaurant dashboards, a read-only AI analyst and decision-support tools.
+An analytics and decision-support platform investigating Tomato Boost advertising performance across nine Indian cities. The project combines data engineering, campaign measurement, business analytics, interactive dashboards, forecasting, anomaly detection and a read-only AI analyst.
 
 ## Project overview
 
 The project analyzes six months of advertising, orders, restaurant and session data from 6 April to 4 October 2026.
 
-### Key findings
+### Key business findings
 
-- 804,508 eligible ad clicks and 35.09 million impressions.
-- INR 77.71 lakh eligible advertising spend.
-- 53,760 orders attributed within a seven-day last-click window.
-- INR 2.92 crore delivered attributed revenue.
-- 3.76x attributed ROAS.
-- Week 21 GMV declined by 0.71% compared with week 20. The descriptive decomposition identifies average order value as the largest contributor.
+- **804,508** eligible ad clicks across **35.09 million** impressions.
+- **₹77.71 lakh** in eligible advertising spend.
+- **53,760** orders attributed within a seven-day last-click attribution window.
+- **₹2.92 crore** in delivered attributed revenue.
+- **3.76x** attributed return on ad spend (ROAS).
+- **Kolkata Week 21 GMV decline:** ₹3,96,176, representing a **20.91%** decrease compared with Week 20.
+- **Primary GMV decline driver:** Conversion rate, accounting for approximately 84.4% of the decline in the Shapley decomposition.
+- **Payment investigation:** Kolkata Android app version 7.4.0 recorded a 64.47% UPI payment-failure rate in Week 21, compared with 1.24% for version 7.3.5 and 1.92% for version 7.4.1.
 
-**Measurement caveat:** Attributed ROAS is not incremental ROAS. The observational incrementality analysis did not establish a statistically significant causal lift.
+**Important interpretation:** The Android 7.4.0 UPI pattern is a strong observational association and investigation lead, not proof of a confirmed software defect or causal mechanism.
+
+**Measurement caveat:** Attributed ROAS is not incremental ROAS. The observational incrementality analysis did not establish a statistically significant causal advertising lift.
+
 ## Live dashboards
 
 - [Ads Team Performance Dashboard](https://tomato-ads-intelligence-ysekdtmpnfp64wlulxmwms.streamlit.app/)
 - [Restaurant Performance Dashboard](https://tomato-ads-intelligence-ysekdtmpnfp64wlulxmwms.streamlit.app/Restaurant_Performance)
+
 ## Project components
 
 ### 1. Data engineering and quality
+
 - Data profiling, cleaning and validation.
 - DuckDB analytical database.
 - Dimensional models and SQL quality checks.
 - Python and SQL metric reconciliation.
 
 ### 2. Business analytics
-- Advertising spend and click performance.
-- City and cuisine analysis.
-- Campaign and restaurant performance.
-- Seven-day order attribution.
-- Week 21 GMV investigation.
-- Difference-in-differences incrementality analysis.
+
+- Advertising spend, impressions, clicks and CTR.
+- City, cuisine and restaurant performance.
+- Seven-day order attribution and ROAS.
+- Campaign performance measurement.
+- Week 21 city-level GMV investigation.
+- Conversion, platform and app-version analysis.
+- Difference-in-differences incrementality investigation.
 
 ### 3. Interactive dashboards
+
 - Ads Team Performance Dashboard.
 - Restaurant Performance Dashboard.
-
-Live dashboard: [Add Streamlit URL]
+- Interactive business performance exploration and decision support.
 
 ### 4. GenAI Analyst
+
 A read-only FastAPI analyst that accepts natural-language business questions and generates SQL against approved analytical tables.
 
-Endpoint: `POST /api/ask`
+- API endpoint: `POST /api/ask`
+- LLM: Groq `openai/gpt-oss-120b`
+- Analytical database: DuckDB
+- SQL validation and table allowlisting.
+- Read-only database access.
 
-Security controls include SQL validation, table allowlisting and read-only database access.
-
-Evaluation: 20 planned test cases. Evaluation results and API quota limitations are documented separately.
+**Evaluation:** 20/20 headline checks passed (100% SQL accuracy). The final evaluation reused cached AI responses, with zero new API calls. This validates the recorded responses and should not be interpreted as 20 fresh live API executions.
 
 ### 5. Bonus decision-support tools
+
 - Campaign budget optimizer.
 - City-level GMV forecasting.
 - Daily anomaly alerts.
 
-These outputs are analytical scenarios and investigation signals, not guaranteed business outcomes.
+These outputs are analytical scenarios and investigation signals, not guaranteed business outcomes or causal estimates.
 
 ## Repository structure
 
@@ -68,7 +81,7 @@ These outputs are analytical scenarios and investigation signals, not guaranteed
 - `dashboards/` — Streamlit dashboards.
 - `database/` — Public demonstration database and database-generation script.
 - `notebooks/` — Analysis and validation scripts.
-- `reports/` — Business findings and evaluation summaries.
+- `reports/` — Business findings, root-cause investigation and evaluation summaries.
 - `sql/` — Analytical models and data-quality tests.
 
 ## Run locally
@@ -91,7 +104,7 @@ Run the API:
 uvicorn api.app:app --reload
 ```
 
-API request example:
+Example API request:
 
 ```json
 {
@@ -112,11 +125,16 @@ The demonstration database still contains detailed advertising event records and
 - Boost adoption was not randomized; restaurants self-selected into campaigns.
 - The difference-in-differences estimate is observational and statistically inconclusive.
 - Attributed ROAS does not establish causal advertising lift.
+- The Kolkata app-version and payment-method findings are observational associations requiring technical validation.
 - Forecasts and anomaly alerts rely on historical patterns and require business validation.
 
-## Project report
+## Project reports
 
-[Add public report link]
+- [Kolkata Week 21 Root-Cause Investigation](reports/M4_project_week21_kolkata_root_cause.md)
+- [ISO Calendar Week Root-Cause Analysis](reports/M4_week21_root_cause_analysis.md)
+- [Business Questions and Answers](reports/M2_business_questions_answers.md)
+- [Incrementality Analysis](reports/M3_incrementality_analysis.md)
+- [GenAI Evaluation Results](reports/M6_progress.md)
 
 ## Technology stack
 
