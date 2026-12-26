@@ -3,7 +3,7 @@ id,question,expected_value,reference_value,ai_value,sql_value,generated_sql,ai_a
 FROM fact_ad_clicks;","The query counts distinct click IDs that meet the eligibility criteria, resulting in 804,508 eligible ad clicks. This figure represents the total number of unique clicks that are considered eligible for analysis.",MATCH,CACHE,PASS,
 2,How many total ad impressions are there?,35090638.0,35090638.0,35090638.0,35090638.0,"SELECT SUM(impressions) AS total_impressions
 FROM fact_ad_impressions;","The query sums all recorded ad impressions across the dataset, resulting in a total of 35,090,638 impressions. This figure represents the aggregate count of times ads were shown, but it does not imply any causal effect on downstream metrics such as clicks or revenue.",MATCH,CACHE,PASS,
-3,What is the total eligible ad spend in INR?,7770833.48,7770833.480000076,7770833.479999989,7770833.480000071,SELECT SUM(cost_inr) AS eligible_ad_spend_inr FROM fact_ad_clicks;,"The query sums the cost_inr field for all eligible ad clicks, resulting in a total eligible ad spend of 7,770,833.48 Indian Rupees (INR). This figure represents the aggregate amount spent on clicks that meet the eligibility criteria defined in the data, but it does not imply any causal relationship with revenue or performance outcomes.",MATCH,CACHE,PASS,
+3,What is the total eligible ad spend in INR?,7770833.48,7770833.480000008,7770833.479999989,7770833.479999934,SELECT SUM(cost_inr) AS eligible_ad_spend_inr FROM fact_ad_clicks;,"The query sums the cost_inr field for all eligible ad clicks, resulting in a total eligible ad spend of 7,770,833.48 Indian Rupees (INR). This figure represents the aggregate amount spent on clicks that meet the eligibility criteria defined in the data, but it does not imply any causal relationship with revenue or performance outcomes.",MATCH,CACHE,PASS,
 4,How many delivered orders were attributed to ads within seven days?,50726.0,50726.0,50726.0,50726.0,"SELECT COUNT(DISTINCT order_id) AS delivered_attributed_orders_7d
 FROM fact_attributed_orders
 WHERE status = 'delivered';","There were 50,726 distinct orders that were marked as delivered and were attributed to ads within the seven‑day attribution window. This figure reflects the count of delivered orders linked to ad interactions, but it does not prove a causal or incremental effect of the ads on those deliveries.",MATCH,CACHE,PASS,
@@ -11,7 +11,7 @@ WHERE status = 'delivered';","There were 50,726 distinct orders that were marked
 FROM fact_attributed_orders
 WHERE status = 'delivered';","The query sums the INR value of items for all ad orders that have a status of 'delivered' within the seven‑day attribution window. The total seven‑day attributed revenue from these delivered orders is 29,247,342 INR. This figure reflects the revenue attributed to ads based on the defined attribution window, but it does not imply a causal or incremental impact of the advertising.",MATCH,CACHE,PASS,
 6,What is the overall click-through rate as a percentage?,2.2926570899,2.2926570899052905,2.2926570899052905,2.2926570899052905,"WITH clicks AS (SELECT COUNT(DISTINCT click_id) AS eligible_clicks FROM fact_ad_clicks), imps AS (SELECT SUM(impressions) AS total_impressions FROM fact_ad_impressions) SELECT (clicks.eligible_clicks / NULLIF(imps.total_impressions, 0)) * 100.0 AS ctr_percentage FROM clicks, imps;","The overall click‑through rate (CTR) is 2.2926570899%, meaning that for every 100 ad impressions, about 2.29 of them resulted in a click. This figure is derived from the total number of distinct clicks divided by the total number of impressions, multiplied by 100 to express it as a percentage.",MATCH,CACHE,PASS,
-7,What is the seven-day attributed ROAS using eligible ad spend as the denominator?,3.763732,3.763732947730047,3.763732947730083,3.7637329477300905,"WITH revenue AS (
+7,What is the seven-day attributed ROAS using eligible ad spend as the denominator?,3.763732,3.7637329477300865,3.763732947730083,3.7637329477300914,"WITH revenue AS (
   SELECT SUM(items_value_inr) AS attributed_revenue_7d
   FROM fact_attributed_orders
   WHERE status = 'delivered'
@@ -28,7 +28,7 @@ FROM dim_campaigns;","The query counts distinct restaurant IDs in the dim_campai
 10,What is the overall delivered GMV in INR?,440228493.0,440228493.0,440228493.0,440228493.0,"SELECT SUM(items_value_inr) AS delivered_gmv_inr
 FROM fact_orders
 WHERE status = 'delivered';","The total Gross Merchandise Value (GMV) for orders with a status of 'delivered' is 440,228,493.0 Indian Rupees (INR). This figure represents the sum of the items' value in INR for all delivered orders, as directly returned by the SQL query.",MATCH,CACHE,PASS,
-11,What is the 24-hour attributed ROAS using raw ad spend?,3.1242563649,3.1242563648709853,3.124256364871157,3.124256364870974,"WITH revenue_24h AS (
+11,What is the 24-hour attributed ROAS using raw ad spend?,3.1242563649,3.124256364870977,3.124256364871157,3.12425636487098,"WITH revenue_24h AS (
     SELECT SUM(items_value_inr) AS revenue
     FROM fact_attributed_orders_24h
     WHERE status = 'delivered'
@@ -48,8 +48,31 @@ WHERE status = 'cancelled';","The query counted distinct order IDs with a status
 FROM fact_orders
 WHERE status = 'payment_failed';","The query shows that there are 12,900 distinct orders with a status of 'payment_failed'. This means that out of all orders in the fact_orders table, 12,900 experienced a payment failure. No other information is provided, so we cannot infer causes or impacts beyond this count.",MATCH,CACHE,PASS,
 15,How many distinct cities are present in the fact_orders table?,9.0,9.0,9.0,9.0,SELECT COUNT(DISTINCT city) AS distinct_cities FROM fact_orders;,The fact_orders table contains records from 9 distinct cities. This count reflects the unique city values present in the dataset.,MATCH,CACHE,PASS,
-16,"How many raw ad clicks were recorded, including clicks outside campaign dates?",804876.0,804876.0,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
-17,How many total user sessions are recorded across all cities and platforms?,4520144.0,4520144.0,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
-18,How many distinct restaurant cuisines are represented in the dataset?,8.0,8.0,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
-19,What is the average order value of delivered orders in INR?,573.98,573.9802379477819,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
-20,What is the highest 24-hour ad click conversion rate across cuisines as a percentage?,5.9584859585,5.958485958485959,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
+16,"How many raw ad clicks were recorded, including clicks outside campaign dates?",804876.0,804876.0,804876.0,804876.0,SELECT COUNT(DISTINCT click_id) AS raw_clicks FROM raw_ad_clicks;,"The raw ad click count, which includes all clicks regardless of whether they occurred within campaign dates, is 804,876 clicks.",MATCH,CACHE,PASS,
+17,How many total user sessions are recorded across all cities and platforms?,4520144.0,4520144.0,4520144.0,4520144.0,SELECT SUM(sessions) AS total_sessions FROM fact_sessions;,"The query sums all recorded user sessions across every city and platform, resulting in a total of 4,520,144 sessions. This figure represents the aggregate count of session events captured in the dataset; it does not imply any causal relationship with other metrics such as revenue or ad spend.",MATCH,CACHE,PASS,
+18,How many distinct restaurant cuisines are represented in the dataset?,8.0,8.0,8.0,8.0,SELECT COUNT(DISTINCT cuisine) AS distinct_cuisine_count FROM dim_restaurants;,"The dataset includes eight unique restaurant cuisines, as indicated by the distinct_cuisine_count of 8.",MATCH,CACHE,PASS,
+19,What is the average order value of delivered orders in INR?,573.98,573.9802379477819,573.9802379477819,573.9802379477819,"SELECT AVG(items_value_inr) AS avg_order_value_inr
+FROM fact_orders
+WHERE status = 'delivered';",The average order value for orders with a status of 'delivered' is 573.98 INR. This figure is derived directly from the fact_orders table by averaging the items_value_inr column for delivered orders. It reflects the mean monetary value of items per delivered order and does not imply any causal relationship with other factors such as advertising spend or campaign performance.,MATCH,CACHE,PASS,
+20,What is the highest 24-hour ad click conversion rate across cuisines as a percentage?,5.9584859585,5.958485958485959,5.958485958485959,5.958485958485959,"WITH eligible AS (
+    SELECT r.cuisine,
+           COUNT(DISTINCT f.click_id) AS eligible_clicks
+    FROM fact_ad_clicks f
+    JOIN dim_restaurants r ON f.restaurant_id = r.restaurant_id
+    GROUP BY r.cuisine
+),
+converting AS (
+    SELECT r.cuisine,
+           COUNT(DISTINCT a.click_id) AS converting_clicks
+    FROM fact_attributed_orders_24h a
+    JOIN dim_restaurants r ON a.restaurant_id = r.restaurant_id
+    WHERE a.status = 'delivered'
+    GROUP BY r.cuisine
+)
+SELECT
+    e.cuisine,
+    (COALESCE(c.converting_clicks, 0) / NULLIF(e.eligible_clicks, 0)) * 100.0 AS click_conversion_rate_percentage
+FROM eligible e
+LEFT JOIN converting c ON e.cuisine = c.cuisine
+ORDER BY click_conversion_rate_percentage DESC
+LIMIT 1;","The cuisine with the highest 24‑hour ad click conversion rate is Pizza, achieving a conversion rate of 5.96% (5.9584859585 percent). This rate reflects the proportion of eligible ad clicks that resulted in delivered orders within 24 hours for the Pizza cuisine.",MATCH,CACHE,PASS,

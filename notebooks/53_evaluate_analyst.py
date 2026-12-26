@@ -346,12 +346,13 @@ def get_ai_value(result):
     return get_numeric_value(result.get("value"))
 
 
+
 def get_sql_value(sql):
     """
-    Execute the generated SQL through the application's
+    Execute generated SQL through the application's
     read-only SQL execution and validation function.
 
-    Returns the first cell of the first row.
+    Extract the first numeric value from the first row.
     """
 
     if not isinstance(sql, str) or not sql.strip():
@@ -366,7 +367,13 @@ def get_sql_value(sql):
         if query_result.empty:
             raise ValueError("Generated SQL returned no rows.")
 
-        return get_numeric_value(query_result.iloc[0, 0])
+        for value in query_result.iloc[0]:
+            numeric_value = get_numeric_value(value)
+
+            if numeric_value is not None:
+                return numeric_value
+
+        raise ValueError("Generated SQL returned no numeric value.")
 
     raise TypeError(
         "Unexpected SQL execution result. Expected a pandas DataFrame."
