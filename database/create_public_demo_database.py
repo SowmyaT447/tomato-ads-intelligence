@@ -27,6 +27,10 @@ REQUIRED_COLUMNS = {
     "dim_campaigns": {
         "campaign_id", "restaurant_id", "objective"
     },
+    "raw_ad_clicks": {
+        "click_id", "restaurant_id", "campaign_id",
+        "click_ts", "cost_inr", "platform"
+    },
     "fact_ad_clicks": {
         "click_id", "restaurant_id", "campaign_id",
         "click_timestamp", "cost_inr", "platform"
@@ -102,10 +106,29 @@ def main():
                    ROW_NUMBER() OVER (ORDER BY click_id) AS public_click_id
             FROM (
                 SELECT DISTINCT click_id
-                FROM source.fact_ad_clicks
+                FROM (
+                    SELECT click_id FROM source.raw_ad_clicks
+                    UNION
+                    SELECT click_id FROM source.fact_ad_clicks
+                ) all_click_ids
                 WHERE click_id IS NOT NULL
             )
         """)
+        # Publish raw clicks for all-click spend and volume metrics.
+        # Use the same surrogate ID map as eligible clicks and attributed orders.
+        target.execute("""
+            CREATE TABLE raw_ad_clicks AS
+            SELECT
+                m.public_click_id AS click_id,
+                r.restaurant_id,
+                r.campaign_id,
+                r.click_ts,
+                r.cost_inr,
+                r.platform
+            FROM source.raw_ad_clicks r
+            LEFT JOIN click_id_map m USING (click_id)
+        """)
+
         target.execute("""
             CREATE TABLE fact_ad_clicks AS
             SELECT
@@ -175,7 +198,10 @@ def main():
             ("distinct attributed order IDs",
              "SELECT COUNT(DISTINCT order_id) FROM fact_attributed_orders",
              "SELECT COUNT(DISTINCT order_id) FROM fact_attributed_orders"),
-            ("ad spend",
+            ("raw all-click ad spend",
+             "SELECT SUM(cost_inr) FROM raw_ad_clicks",
+             "SELECT SUM(cost_inr) FROM raw_ad_clicks"),
+            ("eligible ad spend",
              "SELECT SUM(cost_inr) FROM fact_ad_clicks",
              "SELECT SUM(cost_inr) FROM fact_ad_clicks"),
             ("impressions",
@@ -201,8 +227,8 @@ def main():
             if not equal:
                 failures.append(label)
 
-        # Confirm that no raw click/order identifiers or customer fields
-        # have been copied into the public tables.
+        # Confirm that no customer/contact fields have been copied into
+        # any public table. Click/order IDs are surrogate identifiers.
         public_columns = {}
         for table in REQUIRED_COLUMNS:
             public_columns[table] = {
