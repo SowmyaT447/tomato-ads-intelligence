@@ -4,7 +4,7 @@ import re
 import tomllib
 import math
 import os
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -327,9 +327,12 @@ USER QUESTION:
 
 def explain_results(client, question, sql, results):
 
+    # Keep dates readable so the model does not mistake them
+    # for Unix epoch timestamps.
     result_text = results.to_json(
         orient="records",
-        indent=2
+        indent=2,
+        date_format="iso"
     )
 
     prompt = f"""
@@ -362,7 +365,13 @@ RULES:
   the ad spend measurement.
 - Do not claim that attributed revenue proves causal
   or incremental impact.
-- The SQL result is the source of truth for numbers.
+- The SQL result is the source of truth for numbers and dates.
+- Date columns in RESULTS are ISO-formatted date/time strings,
+  not Unix epoch timestamps. Describe them as calendar dates.
+- For time-series results, compare the first and last values and
+  describe increases, decreases, peaks, or fluctuations accurately.
+- Do not say a metric grew steadily if the values later decline
+  or fluctuate. Do not infer a trend beyond the dates shown.
 - Do not change or recalculate the SQL result.
 - Do not return null when a numerical result exists.
 
@@ -478,6 +487,15 @@ def extract_headline_value(results):
 # 7. BUILD CHART-READY DATA FROM QUERY RESULTS
 # ==================================================
 
+def _is_iso_date(value):
+    """Return True when a string is an ISO date or datetime."""
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 def build_chart_payload(results):
     """
     Return a compact chart specification for multi-row results
@@ -501,6 +519,27 @@ def build_chart_payload(results):
         return None
 
     x_key = category_columns[0]
+
+    # Treat native date/datetime columns and consistently ISO-formatted
+    # date strings as time-series dimensions.
+    x_values = results[x_key].dropna()
+    is_date_axis = False
+
+    if len(x_values) > 0:
+        first_value = x_values.iloc[0]
+        if isinstance(first_value, (date, datetime)):
+            is_date_axis = True
+        elif isinstance(first_value, str):
+            try:
+                datetime.fromisoformat(first_value.replace("Z", "+00:00"))
+                is_date_axis = all(
+                    isinstance(value, str)
+                    and _is_iso_date(value)
+                    for value in x_values
+                )
+            except ValueError:
+                is_date_axis = False
+
     chart_data = json.loads(
         results[[x_key] + numeric_columns].head(100).to_json(
             orient="records",
@@ -509,7 +548,7 @@ def build_chart_payload(results):
     )
 
     return {
-        "chart_type": "bar",
+        "chart_type": "line" if is_date_axis else "bar",
         "x_key": x_key,
         "series": [
             {"data_key": column, "label": column}
