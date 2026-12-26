@@ -153,6 +153,9 @@ The demonstration database still contains detailed advertising event records and
 - [Incrementality Analysis](reports/M3_incrementality_analysis.md)
 - [GenAI Evaluation Results](reports/M6_progress.md)
 - [Final Project Report](reports/FINAL_PROJECT_REPORT.md)
+- [Data Dictionary and Metric Definitions](reports/DATA_DICTIONARY_AND_METRICS.md)
+- [AI Analyst Deployment Guide](reports/AI_ANALYST_DEPLOYMENT_GUIDE.md)
+- [M2 SQL Reconciliation](notebooks/60_m2_sql_reconciliation.py)
 
 ## Technology stack
 
