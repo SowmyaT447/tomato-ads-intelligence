@@ -54,9 +54,16 @@ def create_chat_completion(messages, max_tokens):
     for provider_name, client, model in load_clients():
         try:
             print(f"AI PROVIDER ATTEMPT: {provider_name} ({model})")
+            token_limit = (
+                {"max_completion_tokens": max_tokens}
+                if provider_name == "Groq"
+                else {"max_tokens": max_tokens}
+            )
             response = client.chat.completions.create(
-                model=model, messages=messages, temperature=0,
-                max_completion_tokens=max_tokens
+                model=model,
+                messages=messages,
+                temperature=0,
+                **token_limit
             )
             if not response.choices or not response.choices[0].message.content:
                 raise ValueError(f"{provider_name} returned an empty response.")
