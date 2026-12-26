@@ -4,6 +4,7 @@ import re
 import tomllib
 import math
 import os
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -494,7 +495,68 @@ def ask_analyst(question):
     question = question.strip()
 
     # --------------------------------------------------
-    # 2. Protect customer-level identifiers
+    # 2. Validate relative date requests against data coverage
+    # --------------------------------------------------
+
+    relative_period = re.search(
+        r"\\b(?:last|past|previous)\\s+\\d+\\s+(?:days?|weeks?|months?)\\b",
+        question,
+        re.IGNORECASE
+    )
+
+    if relative_period:
+        question_lower = question.lower()
+
+        # Select the date-bearing table most relevant to the question.
+        if any(term in question_lower for term in ("impression", "viewable")):
+            date_table, date_column = "fact_ad_impressions", "impression_date"
+        elif any(term in question_lower for term in ("revenue", "order", "gmv", "conversion")):
+            date_table, date_column = "fact_attributed_orders", "order_ts"
+        elif any(term in question_lower for term in ("spend", "click", "cost", "campaign")):
+            date_table, date_column = "fact_ad_clicks", "click_timestamp"
+        else:
+            date_table, date_column = None, None
+
+        if date_table and date_column:
+            try:
+                coverage = execute_read_only_sql(
+                    f"SELECT MIN({date_column}) AS min_date, "
+                    f"MAX({date_column}) AS max_date FROM {date_table}"
+                )
+
+                if coverage is not None and not coverage.empty:
+                    min_date = coverage.iloc[0]["min_date"]
+                    max_date = coverage.iloc[0]["max_date"]
+
+                    if min_date is not None and max_date is not None:
+                        min_day = date.fromisoformat(str(min_date)[:10])
+                        max_day = date.fromisoformat(str(max_date)[:10])
+                        today = date.today()
+
+                        # If the latest available record is more than seven
+                        # days old, "last/past N" cannot mean the current period.
+                        if max_day < today - timedelta(days=7):
+                            return {
+                                "answer": (
+                                    f"The public demo data for {date_table} "
+                                    f"covers {min_day.isoformat()} to "
+                                    f"{max_day.isoformat()}. It does not contain "
+                                    "recent records up to the current date, so "
+                                    "a trend for the latest requested period "
+                                    "cannot be calculated reliably. I can "
+                                    "analyse a period within the available "
+                                    "historical date range instead."
+                                ),
+                                "value": None,
+                                "sql": None
+                            }
+
+            except Exception as error:
+                print("DATE COVERAGE CHECK ERROR:", str(error))
+                # Continue to the normal analyst flow if the pre-check fails.
+
+    # --------------------------------------------------
+    # 3. Protect customer-level identifiers
     # --------------------------------------------------
 
     customer_id_pattern = (
