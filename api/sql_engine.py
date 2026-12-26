@@ -14,6 +14,7 @@ DB_PATH = DEPLOYMENT_DB if DEPLOYMENT_DB.exists() else PUBLIC_DB
 
 ALLOWED_TABLES = {
     "fact_ad_clicks",
+    "raw_ad_clicks",
     "fact_ad_impressions",
     "fact_attributed_orders",
     "dim_restaurants",
