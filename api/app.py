@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from typing import Any
 
 from api.analyst import ask_analyst
 
@@ -23,6 +24,7 @@ class AskResponse(BaseModel):
     answer: str
     value: str | None = None
     sql: str | None = None
+    chart: dict[str, Any] | None = None
 
 
 @app.get("/")
@@ -41,7 +43,8 @@ def ask_question(request: AskRequest):
         return AskResponse(
             answer=result["answer"],
             value=result.get("value"),
-            sql=result.get("sql")
+            sql=result.get("sql"),
+            chart=result.get("chart")
         )
 
     except Exception as error:
