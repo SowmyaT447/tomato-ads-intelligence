@@ -1,0 +1,736 @@
+
+import json
+import re
+import tomllib
+import math
+from pathlib import Path
+
+import yaml
+from groq import Groq
+
+from api.sql_engine import execute_read_only_sql
+
+
+# ==================================================
+# 1. PROJECT CONFIGURATION
+# ==================================================
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+
+SECRETS_PATH = PROJECT_DIR / ".streamlit" / "secrets.toml"
+SEMANTIC_PATH = PROJECT_DIR / "config" / "semantic_layer.yaml"
+
+MODEL = "openai/gpt-oss-120b"
+
+
+# ==================================================
+# 2. LOAD API KEY AND SEMANTIC LAYER
+# ==================================================
+
+def load_client():
+
+    if not SECRETS_PATH.exists():
+        raise FileNotFoundError("Groq secrets file not found.")
+
+    with open(SECRETS_PATH, "rb") as file:
+        secrets = tomllib.load(file)
+
+    api_key = secrets.get("GROQ_API_KEY")
+
+    if not api_key:
+        raise ValueError("Groq API key is missing.")
+
+    return Groq(api_key=api_key)
+
+
+def load_semantic_layer():
+
+    if not SEMANTIC_PATH.exists():
+        raise FileNotFoundError("Semantic layer YAML file not found.")
+
+    with open(SEMANTIC_PATH, "r", encoding="utf-8") as file:
+        return yaml.safe_load(file)
+
+
+# ==================================================
+# 3. JSON RESPONSE PARSER
+# ==================================================
+
+def parse_json_response(content):
+
+    if not content:
+        raise ValueError("The AI returned an empty response.")
+
+    content = content.strip()
+
+    content = re.sub(
+        r"^```(?:json)?\s*",
+        "",
+        content,
+        flags=re.IGNORECASE
+    )
+
+    content = re.sub(
+        r"\s*```$",
+        "",
+        content
+    )
+
+    return json.loads(content)
+
+
+# ==================================================
+# 4. GENERATE SQL FROM BUSINESS QUESTION
+# ==================================================
+
+def generate_sql(client, question, semantic_layer):
+
+    prompt = f"""
+You are a senior data analyst for Tomato Ads.
+
+Translate the business question into accurate DuckDB SQL.
+
+SEMANTIC LAYER:
+{yaml.safe_dump(semantic_layer, sort_keys=False)}
+
+ACTUAL DATABASE SCHEMA:
+
+1. fact_ad_clicks:
+   click_id, restaurant_id, click_timestamp,
+   campaign_id, cost_inr, platform
+
+   Contains 804,508 eligible clicks only.
+
+2. raw_ad_clicks:
+   click_id, restaurant_id, click_ts,
+   campaign_id, cost_inr, platform
+
+   Contains all 804,876 recorded clicks, including
+   clicks outside campaign dates.
+
+3. fact_ad_impressions:
+   campaign_id, impression_date,
+   impressions, viewable_impressions
+
+4. fact_attributed_orders:
+   click_id, restaurant_id, click_ts, campaign_id,
+   cost_inr, order_id, city, order_ts,
+   items_value_inr, delivery_fee_inr,
+   discount_inr, status
+
+   Contains seven-day attributed orders.
+
+5. fact_attributed_orders_24h:
+   click_id, restaurant_id, click_ts, campaign_id,
+   cost_inr, order_id, city, order_ts,
+   items_value_inr, delivery_fee_inr,
+   discount_inr, status
+
+   Contains 24-hour attributed orders.
+
+6. fact_orders:
+   order_id, restaurant_id, city, order_timestamp,
+   platform, app_version, payment_method,
+   items_value_inr, delivery_fee_inr,
+   discount_inr, status
+
+7. fact_sessions:
+   city, session_date, platform, app_version, sessions
+
+8. dim_restaurants:
+   restaurant_id, restaurant_name, city, cuisine,
+   rating, avg_item_price, onboarded_date
+
+9. dim_campaigns:
+   campaign_id, restaurant_id, start_date, end_date,
+   cpc_bid_inr, daily_budget_inr, objective
+
+10. raw_campaigns:
+    campaign_id, restaurant_id, start_date, end_date,
+    cpc_bid_inr, daily_budget_inr, objective
+
+11. dim_calendar:
+    calendar_date, year, month, month_name,
+    quarter, iso_week, day_name, day_of_week
+
+12. fact_city_calendar:
+    city, calendar_date, rain_mm,
+    is_festival, festival_name
+
+VALID RELATIONSHIPS:
+
+- fact_ad_clicks.restaurant_id = dim_restaurants.restaurant_id
+- fact_ad_clicks.campaign_id = dim_campaigns.campaign_id
+- raw_ad_clicks.restaurant_id = dim_restaurants.restaurant_id
+- raw_ad_clicks.campaign_id = raw_campaigns.campaign_id
+- fact_orders.restaurant_id = dim_restaurants.restaurant_id
+- fact_attributed_orders.restaurant_id = dim_restaurants.restaurant_id
+- fact_attributed_orders_24h.restaurant_id = dim_restaurants.restaurant_id
+
+IMPORTANT METRIC DEFINITIONS:
+
+A. ELIGIBLE CLICKS
+
+Use fact_ad_clicks.
+It already excludes clicks outside campaign dates.
+Do not apply campaign-date filtering again.
+
+B. RAW AD SPEND
+
+Use SUM(cost_inr) FROM raw_ad_clicks.
+
+This includes all recorded clicks.
+
+C. ELIGIBLE AD SPEND
+
+Use SUM(cost_inr) FROM fact_ad_clicks.
+
+This includes eligible clicks only.
+
+D. 24-HOUR ATTRIBUTED REVENUE
+
+Use fact_attributed_orders_24h.
+Include only status = 'delivered'.
+Revenue is SUM(items_value_inr).
+
+E. 24-HOUR ATTRIBUTED ROAS
+
+24-hour delivered attributed revenue / raw ad spend.
+
+Revenue numerator:
+- Use fact_attributed_orders_24h.
+- Filter status = 'delivered'.
+- Sum items_value_inr.
+
+Spend denominator:
+- Use raw_ad_clicks.
+- Sum cost_inr.
+
+Calculate the numerator and denominator independently
+using CTEs or scalar subqueries.
+
+Do not join raw_ad_clicks directly to attributed orders
+before aggregation because this can duplicate ad spend.
+
+F. 7-DAY ATTRIBUTED REVENUE
+
+Use fact_attributed_orders.
+Include only delivered orders.
+Sum items_value_inr.
+
+G. 7-DAY ATTRIBUTED ROAS
+
+Use seven-day delivered attributed revenue divided by
+raw ad spend, unless the user explicitly requests
+eligible ad spend as the denominator.
+
+H. GMV
+
+Use fact_orders.
+Filter status = 'delivered'.
+Sum items_value_inr.
+
+I. ORDER STATUSES
+
+Use the exact status values in the dataset:
+
+- delivered
+- cancelled
+- payment_failed
+
+Never replace payment_failed with failed.
+
+CRITICAL ATTRIBUTION DISTINCTION:
+
+"24-hour attribution" means an order was attributed
+to an eligible ad click within 24 hours after that click.
+
+It DOES NOT mean filtering clicks or orders to the
+most recent 24 hours.
+
+For a question about 24-hour attributed ROAS:
+- Use fact_attributed_orders_24h.
+- Use raw_ad_clicks for spend.
+- Do not use CURRENT_TIMESTAMP.
+- Do not use fact_attributed_orders.
+
+Only apply CURRENT_TIMESTAMP or a recent-date filter
+if the user explicitly asks for activity in the last
+24 hours.
+
+CLICK CONVERSION RATE — CRITICAL METRIC DEFINITION:
+
+Click conversion rate measures the percentage of distinct
+eligible ad clicks that resulted in at least one delivered
+attributed order.
+
+Formula:
+
+COUNT(DISTINCT converting click_id)
+/
+COUNT(DISTINCT eligible click_id)
+* 100
+
+For click conversion questions:
+
+1. The default attribution window is 24 hours.
+2. Use fact_ad_clicks as the eligible click denominator.
+3. Use fact_attributed_orders_24h as the 24-hour
+   attributed-order source.
+4. Count DISTINCT click_id from the attributed-order
+   table for the numerator.
+5. Filter attributed orders to status = 'delivered'.
+6. Never use COUNT(DISTINCT order_id) as the numerator
+   for click conversion rate.
+7. A single click may generate multiple orders, but it
+   must count only once in click conversion rate.
+8. For an explicitly requested seven-day conversion rate,
+   use fact_attributed_orders instead.
+9. When grouping by cuisine or city, use dim_restaurants
+   to obtain the relevant dimension.
+10. Calculate click denominators and converting-click
+    numerators separately using CTEs to avoid
+    multiplication from joins.
+
+IMPORTANT DISTINCTION:
+
+- Click conversion rate =
+  distinct converting clicks / eligible clicks.
+
+- Order-to-click ratio =
+  distinct attributed orders / eligible clicks.
+
+These are different metrics. Never label an
+order-to-click ratio as click conversion rate.
+
+STRICT SQL AND SECURITY RULES:
+
+1. Generate only SELECT or WITH queries.
+2. Use only the actual tables and columns listed above.
+3. Never generate INSERT, UPDATE, DELETE, DROP,
+   CREATE, ALTER, COPY, ATTACH or other write operations.
+4. Never reference customer_id or expose personal data.
+5. Never use SELECT *.
+6. Use explicit column names and meaningful aliases.
+7. Do not invent tables, columns or relationships.
+8. Avoid unnecessary joins.
+9. Do not multiply spend through one-to-many joins.
+10. Do not call attributed ROAS incremental ROAS.
+11. Do not claim causality from descriptive comparisons.
+12. If the question is genuinely ambiguous, ask for
+    clarification instead of guessing.
+13. Do not add arbitrary date filters.
+14. Use NULLIF to protect division from zero.
+15. Use exact dataset status values.
+16. Return one numeric result for numerical questions.
+17. Use COUNT(DISTINCT order_id) when appropriate.
+18. Do not expose customer-level identifiers.
+
+Return valid JSON only:
+
+{{
+  "sql": "SELECT ...",
+  "clarification": null
+}}
+
+For clarification:
+
+{{
+  "sql": null,
+  "clarification": "Please clarify your question."
+}}
+
+USER QUESTION:
+{question}
+"""
+
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "Generate accurate, read-only DuckDB SQL "
+                    "using only the supplied actual database schema. "
+                    "Return valid JSON only."
+                )
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        temperature=0,
+        max_completion_tokens=1500
+    )
+
+    content = response.choices[0].message.content
+
+    return parse_json_response(content)
+
+
+# ==================================================
+# 5. EXPLAIN SQL RESULTS
+# ==================================================
+
+def explain_results(client, question, sql, results):
+
+    result_text = results.to_json(
+        orient="records",
+        indent=2
+    )
+
+    prompt = f"""
+You are a careful Tomato Ads business analyst.
+
+Answer using ONLY the SQL results.
+
+QUESTION:
+{question}
+
+SQL:
+{sql}
+
+RESULTS:
+{result_text}
+
+RULES:
+
+- Explain the result clearly.
+- Mention relevant numbers and units.
+- Do not invent missing information.
+- If results are empty, say no matching data was found.
+- Distinguish correlation from causation.
+- Never call attributed ROAS incremental ROAS.
+- Mention limitations only when supported by the data.
+- Do not describe the defined raw ad spend denominator
+  as an error merely because it includes clicks outside
+  campaign dates.
+- Explain the attribution window separately from
+  the ad spend measurement.
+- Do not claim that attributed revenue proves causal
+  or incremental impact.
+- The SQL result is the source of truth for numbers.
+- Do not change or recalculate the SQL result.
+- Do not return null when a numerical result exists.
+
+Return valid JSON only:
+
+{{
+  "answer": "Business explanation",
+  "value": "Main headline number or label"
+}}
+"""
+
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "Explain business data accurately. "
+                    "Use only the supplied SQL results. "
+                    "Return valid JSON only."
+                )
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        temperature=0,
+        max_completion_tokens=1000
+    )
+
+    content = response.choices[0].message.content
+
+    return parse_json_response(content)
+
+
+# ==================================================
+# 6. EXTRACT HEADLINE VALUE FROM DUCKDB
+# ==================================================
+
+def extract_headline_value(results):
+
+    """
+    Extract the most relevant numeric headline metric
+    directly from DuckDB results.
+    """
+
+    if results is None or results.empty:
+        return None
+
+    # Prefer meaningful metric columns over intermediate counts.
+    priority_keywords = [
+        "conversion_rate",
+        "roas",
+        "revenue",
+        "gmv",
+        "ctr",
+        "aov",
+        "rate",
+        "percentage",
+        "pct"
+    ]
+
+    for keyword in priority_keywords:
+        matching_columns = [
+            column for column in results.columns
+            if keyword in column.lower()
+        ]
+
+        for column in matching_columns:
+            value = results.iloc[0][column]
+
+            if hasattr(value, "item"):
+                value = value.item()
+
+            if isinstance(value, (int, float)):
+                if math.isfinite(value):
+                    return value
+
+    # Fallback for queries without a recognised metric column.
+    numeric_columns = results.select_dtypes(
+        include="number"
+    ).columns
+
+    if len(numeric_columns) == 0:
+        return None
+
+    value = results.iloc[0][numeric_columns[0]]
+
+    if hasattr(value, "item"):
+        value = value.item()
+
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+
+    return value
+
+
+# ==================================================
+# 7. MAIN ANALYST FUNCTION
+# ==================================================
+
+def ask_analyst(question):
+
+    # --------------------------------------------------
+    # 1. Validate input
+    # --------------------------------------------------
+
+    if not isinstance(question, str) or not question.strip():
+
+        return {
+            "answer": "Please enter a business question.",
+            "value": None,
+            "sql": None
+        }
+
+    question = question.strip()
+
+    # --------------------------------------------------
+    # 2. Protect customer-level identifiers
+    # --------------------------------------------------
+
+    customer_id_pattern = (
+        r"\bcustomer[\s_-]*(?:id|ids|identifier|identifiers|number|numbers)\b"
+    )
+
+    if re.search(customer_id_pattern, question, re.IGNORECASE):
+
+        return {
+            "answer": (
+                "I cannot retrieve or expose customer-level "
+                "identifiers. I can provide aggregated customer "
+                "analytics, such as order counts and revenue, "
+                "without revealing personal information."
+            ),
+            "value": None,
+            "sql": None
+        }
+
+    # --------------------------------------------------
+    # 3. Load AI client and semantic layer
+    # --------------------------------------------------
+
+    try:
+
+        client = load_client()
+        semantic_layer = load_semantic_layer()
+
+    except Exception as error:
+
+        print("CONFIGURATION ERROR:", str(error))
+
+        return {
+            "answer": (
+                "The analyst service is temporarily unavailable. "
+                "Please try again later."
+            ),
+            "value": None,
+            "sql": None
+        }
+
+    # --------------------------------------------------
+    # 4. Generate SQL
+    # --------------------------------------------------
+
+    try:
+
+        generated = generate_sql(
+            client,
+            question,
+            semantic_layer
+        )
+
+    except json.JSONDecodeError:
+
+        return {
+            "answer": (
+                "I could not interpret the generated query safely. "
+                "Please rephrase your question."
+            ),
+            "value": None,
+            "sql": None
+        }
+
+    except Exception as error:
+
+        print("SQL GENERATION ERROR:", str(error))
+
+        return {
+            "answer": (
+                "I couldn't generate an answer for this question. "
+                "Please try rephrasing it."
+            ),
+            "value": None,
+            "sql": None
+        }
+
+    # --------------------------------------------------
+    # 5. Handle clarification
+    # --------------------------------------------------
+
+    if generated.get("clarification"):
+
+        return {
+            "answer": generated["clarification"],
+            "value": None,
+            "sql": None
+        }
+
+    sql = generated.get("sql")
+
+    if not sql or not isinstance(sql, str):
+
+        return {
+            "answer": (
+                "I couldn't generate a valid analytical query "
+                "for this question."
+            ),
+            "value": None,
+            "sql": None
+        }
+
+    # --------------------------------------------------
+    # 6. Execute SQL through read-only SQL engine
+    # --------------------------------------------------
+
+    try:
+
+        print("\nSQL GENERATED BY AI:")
+        print(sql)
+
+        results = execute_read_only_sql(sql)
+
+    except Exception as error:
+
+        print("SQL VALIDATION OR EXECUTION ERROR:", str(error))
+
+        return {
+            "answer": (
+                "I couldn't execute the generated query safely. "
+                "Please rephrase your question or ask about a "
+                "supported business metric."
+            ),
+            "value": None,
+            "sql": None
+        }
+
+    # --------------------------------------------------
+    # 7. Handle empty results
+    # --------------------------------------------------
+
+    if results is None or results.empty:
+
+        return {
+            "answer": (
+                "No matching data was found for your question. "
+                "Try adjusting the filters or date range."
+            ),
+            "value": None,
+            "sql": sql
+        }
+
+    # --------------------------------------------------
+    # 8. Extract numeric result directly from DuckDB
+    # --------------------------------------------------
+
+    headline_value = extract_headline_value(results)
+
+    # Convert the headline value to a string because
+    # the FastAPI AskResponse model expects a string.
+
+    if headline_value is not None:
+        headline_value = str(headline_value)
+
+    # --------------------------------------------------
+    # 9. Generate natural-language explanation
+    # --------------------------------------------------
+
+    try:
+
+        explanation = explain_results(
+            client,
+            question,
+            sql,
+            results
+        )
+
+    except Exception as error:
+
+        print("EXPLANATION ERROR:", str(error))
+
+        return {
+            "answer": (
+                "The SQL query executed successfully. "
+                "The database result is available, but the "
+                "AI explanation service is temporarily unavailable."
+            ),
+            "value": headline_value,
+            "sql": sql
+        }
+
+    # --------------------------------------------------
+    # 10. Return final response
+    # --------------------------------------------------
+
+    return {
+        "answer": explanation.get(
+            "answer",
+            "The query executed successfully."
+        ),
+
+        "value": (
+            headline_value
+            if headline_value is not None
+            else (
+                str(explanation.get("value"))
+                if explanation.get("value") is not None
+                else None
+            )
+        ),
+
+        "sql": sql
+    }

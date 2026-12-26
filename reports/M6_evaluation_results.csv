@@ -1,0 +1,55 @@
+id,question,expected_value,reference_value,ai_value,sql_value,generated_sql,ai_answer,headline_check,source,status,error
+1,How many eligible ad clicks are there?,804508.0,804508.0,804508.0,804508.0,"SELECT COUNT(DISTINCT click_id) AS eligible_clicks
+FROM fact_ad_clicks;","The query counts distinct click IDs that meet the eligibility criteria, resulting in 804,508 eligible ad clicks. This figure represents the total number of unique clicks that are considered eligible for analysis.",MATCH,CACHE,PASS,
+2,How many total ad impressions are there?,35090638.0,35090638.0,35090638.0,35090638.0,"SELECT SUM(impressions) AS total_impressions
+FROM fact_ad_impressions;","The query sums all recorded ad impressions across the dataset, resulting in a total of 35,090,638 impressions. This figure represents the aggregate count of times ads were shown, but it does not imply any causal effect on downstream metrics such as clicks or revenue.",MATCH,CACHE,PASS,
+3,What is the total eligible ad spend in INR?,7770833.48,7770833.480000076,7770833.479999989,7770833.480000071,SELECT SUM(cost_inr) AS eligible_ad_spend_inr FROM fact_ad_clicks;,"The query sums the cost_inr field for all eligible ad clicks, resulting in a total eligible ad spend of 7,770,833.48 Indian Rupees (INR). This figure represents the aggregate amount spent on clicks that meet the eligibility criteria defined in the data, but it does not imply any causal relationship with revenue or performance outcomes.",MATCH,CACHE,PASS,
+4,How many delivered orders were attributed to ads within seven days?,50726.0,50726.0,50726.0,50726.0,"SELECT COUNT(DISTINCT order_id) AS delivered_attributed_orders_7d
+FROM fact_attributed_orders
+WHERE status = 'delivered';","There were 50,726 distinct orders that were marked as delivered and were attributed to ads within the seven‑day attribution window. This figure reflects the count of delivered orders linked to ad interactions, but it does not prove a causal or incremental effect of the ads on those deliveries.",MATCH,CACHE,PASS,
+5,What is the total seven-day attributed revenue from delivered ad orders in INR?,29247342.0,29247342.0,29247342.0,29247342.0,"SELECT SUM(items_value_inr) AS seven_day_attributed_revenue_inr
+FROM fact_attributed_orders
+WHERE status = 'delivered';","The query sums the INR value of items for all ad orders that have a status of 'delivered' within the seven‑day attribution window. The total seven‑day attributed revenue from these delivered orders is 29,247,342 INR. This figure reflects the revenue attributed to ads based on the defined attribution window, but it does not imply a causal or incremental impact of the advertising.",MATCH,CACHE,PASS,
+6,What is the overall click-through rate as a percentage?,2.2926570899,2.2926570899052905,2.2926570899052905,2.2926570899052905,"WITH clicks AS (SELECT COUNT(DISTINCT click_id) AS eligible_clicks FROM fact_ad_clicks), imps AS (SELECT SUM(impressions) AS total_impressions FROM fact_ad_impressions) SELECT (clicks.eligible_clicks / NULLIF(imps.total_impressions, 0)) * 100.0 AS ctr_percentage FROM clicks, imps;","The overall click‑through rate (CTR) is 2.2926570899%, meaning that for every 100 ad impressions, about 2.29 of them resulted in a click. This figure is derived from the total number of distinct clicks divided by the total number of impressions, multiplied by 100 to express it as a percentage.",MATCH,CACHE,PASS,
+7,What is the seven-day attributed ROAS using eligible ad spend as the denominator?,3.763732,3.763732947730047,3.763732947730083,3.7637329477300905,"WITH revenue AS (
+  SELECT SUM(items_value_inr) AS attributed_revenue_7d
+  FROM fact_attributed_orders
+  WHERE status = 'delivered'
+),
+spend AS (
+  SELECT SUM(cost_inr) AS eligible_ad_spend
+  FROM fact_ad_clicks
+)
+SELECT revenue.attributed_revenue_7d / NULLIF(spend.eligible_ad_spend, 0) AS attributed_roas_7d
+FROM revenue, spend;","The seven‑day attributed ROAS is 3.7637329477. This means that for every 1 INR of eligible ad spend (as measured from ad clicks), the attributed revenue from delivered orders within a 7‑day attribution window is about 3.76 INR. The calculation uses total delivered order value (items_value_inr) divided by total ad cost (cost_inr). This metric reflects correlation between spend and revenue within the defined window, not a causal or incremental effect.",MATCH,CACHE,PASS,
+8,How many restaurants are there?,1080.0,1080.0,1080.0,1080.0,SELECT COUNT(DISTINCT restaurant_id) AS restaurant_count FROM dim_restaurants;,"The query counted distinct restaurant IDs in the dim_restaurants table and returned a total of 1,080 unique restaurants. This number reflects the count of restaurants represented in the dataset.",MATCH,CACHE,PASS,
+9,How many restaurants have Boost campaigns?,411.0,411.0,411.0,411.0,"SELECT COUNT(DISTINCT restaurant_id) AS restaurant_count
+FROM dim_campaigns;","The query counts distinct restaurant IDs in the dim_campaigns table, which represents restaurants running Boost campaigns. The result shows that 411 unique restaurants have Boost campaigns.",MATCH,CACHE,PASS,
+10,What is the overall delivered GMV in INR?,440228493.0,440228493.0,440228493.0,440228493.0,"SELECT SUM(items_value_inr) AS delivered_gmv_inr
+FROM fact_orders
+WHERE status = 'delivered';","The total Gross Merchandise Value (GMV) for orders with a status of 'delivered' is 440,228,493.0 Indian Rupees (INR). This figure represents the sum of the items' value in INR for all delivered orders, as directly returned by the SQL query.",MATCH,CACHE,PASS,
+11,What is the 24-hour attributed ROAS using raw ad spend?,3.1242563649,3.1242563648709853,3.124256364871157,3.124256364870974,"WITH revenue_24h AS (
+    SELECT SUM(items_value_inr) AS revenue
+    FROM fact_attributed_orders_24h
+    WHERE status = 'delivered'
+), raw_spend AS (
+    SELECT SUM(cost_inr) AS spend
+    FROM raw_ad_clicks
+)
+SELECT revenue / NULLIF(spend, 0) AS attributed_roas_24h
+FROM revenue_24h, raw_spend;","The 24‑hour attributed ROAS calculated with raw ad spend is 3.1242563649. This means that for every 1 INR of raw ad spend, the attributed revenue from orders delivered within a 24‑hour attribution window is about 3.12 INR. The revenue figure comes from delivered orders in the fact_attributed_orders_24h table, while the spend figure is the total cost from the raw_ad_clicks table. This ratio reflects a correlation between the spend and the revenue captured in the 24‑hour window, but it does not prove a causal or incremental impact of the ads.",MATCH,CACHE,PASS,
+12,How many total delivered orders are there?,766975.0,766975.0,766975.0,766975.0,"SELECT COUNT(DISTINCT order_id) AS total_delivered_orders
+FROM fact_orders
+WHERE status = 'delivered';","The query counted all unique orders with a status of 'delivered' in the fact_orders table. There are 766,975 distinct delivered orders. This figure reflects the total number of orders that reached the delivered stage, but it does not imply any causal relationship with marketing activities or other factors.",MATCH,CACHE,PASS,
+13,How many orders were cancelled?,32060.0,32060.0,32060.0,32060.0,"SELECT COUNT(DISTINCT order_id) AS cancelled_orders
+FROM fact_orders
+WHERE status = 'cancelled';","The query counted distinct order IDs with a status of 'cancelled' and found 32,060 such orders. This indicates that 32,060 unique orders in the dataset were cancelled, representing the total volume of cancelled transactions.",MATCH,CACHE,PASS,
+14,How many orders had payment failures?,12900.0,12900.0,12900.0,12900.0,"SELECT COUNT(DISTINCT order_id) AS payment_failed_orders
+FROM fact_orders
+WHERE status = 'payment_failed';","The query shows that there are 12,900 distinct orders with a status of 'payment_failed'. This means that out of all orders in the fact_orders table, 12,900 experienced a payment failure. No other information is provided, so we cannot infer causes or impacts beyond this count.",MATCH,CACHE,PASS,
+15,How many distinct cities are present in the fact_orders table?,9.0,9.0,9.0,9.0,SELECT COUNT(DISTINCT city) AS distinct_cities FROM fact_orders;,The fact_orders table contains records from 9 distinct cities. This count reflects the unique city values present in the dataset.,MATCH,CACHE,PASS,
+16,"How many raw ad clicks were recorded, including clicks outside campaign dates?",804876.0,804876.0,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
+17,How many total user sessions are recorded across all cities and platforms?,4520144.0,4520144.0,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
+18,How many distinct restaurant cuisines are represented in the dataset?,8.0,8.0,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
+19,What is the average order value of delivered orders in INR?,573.98,573.9802379477819,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.
+20,What is the highest 24-hour ad click conversion rate across cuisines as a percentage?,5.9584859585,5.958485958485959,,,,,NOT RUN,API,ERROR,AI did not return executable SQL.

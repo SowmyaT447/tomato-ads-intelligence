@@ -1,0 +1,13 @@
+{
+    "campaigns": 411,
+    "eligible_campaigns": 411,
+    "current_total_spend_inr": 7770833.48,
+    "recommended_total_spend_inr": 7770833.48,
+    "budget_difference_inr": 0.0,
+    "estimated_current_attributed_revenue_inr": 29247342.0,
+    "estimated_recommended_attributed_revenue_inr": 31926460.38,
+    "estimated_revenue_change_inr": 2679118.38,
+    "method": "Historical ROAS-based allocation scenario",
+    "max_reallocation_per_group": 0.2,
+    "caveat": "Scenario estimate assumes historical ROAS remains constant. It is not a causal or incremental revenue forecast."
+}

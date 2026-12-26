@@ -1,0 +1,141 @@
+date,city,forecast_gmv_inr,lower_80_inr,upper_80_inr,interval_method
+2026-10-05,Ahmedabad,250157.23,232280.17,276012.55,Backtest residual 10th-90th percentiles
+2026-10-06,Ahmedabad,236136.42,218259.36,261991.74,Backtest residual 10th-90th percentiles
+2026-10-07,Ahmedabad,236069.15,218192.09,261924.47,Backtest residual 10th-90th percentiles
+2026-10-08,Ahmedabad,253966.35,236089.29,279821.66,Backtest residual 10th-90th percentiles
+2026-10-09,Ahmedabad,293591.5,275714.44,319446.82,Backtest residual 10th-90th percentiles
+2026-10-10,Ahmedabad,336280.42,318403.36,362135.74,Backtest residual 10th-90th percentiles
+2026-10-11,Ahmedabad,313040.46,295163.4,338895.78,Backtest residual 10th-90th percentiles
+2026-10-12,Ahmedabad,250157.23,232280.17,276012.55,Backtest residual 10th-90th percentiles
+2026-10-13,Ahmedabad,236136.42,218259.36,261991.74,Backtest residual 10th-90th percentiles
+2026-10-14,Ahmedabad,236069.15,218192.09,261924.47,Backtest residual 10th-90th percentiles
+2026-10-15,Ahmedabad,253966.35,236089.29,279821.66,Backtest residual 10th-90th percentiles
+2026-10-16,Ahmedabad,293591.5,275714.44,319446.82,Backtest residual 10th-90th percentiles
+2026-10-17,Ahmedabad,336280.42,318403.36,362135.74,Backtest residual 10th-90th percentiles
+2026-10-18,Ahmedabad,313040.46,295163.4,338895.78,Backtest residual 10th-90th percentiles
+2026-10-05,Bengaluru,254859.38,235363.56,274560.74,Backtest residual 10th-90th percentiles
+2026-10-06,Bengaluru,241632.31,222136.48,261333.67,Backtest residual 10th-90th percentiles
+2026-10-07,Bengaluru,243393.81,223897.98,263095.17,Backtest residual 10th-90th percentiles
+2026-10-08,Bengaluru,257019.92,237524.1,276721.28,Backtest residual 10th-90th percentiles
+2026-10-09,Bengaluru,294151.96,274656.13,313853.32,Backtest residual 10th-90th percentiles
+2026-10-10,Bengaluru,334987.58,315491.75,354688.94,Backtest residual 10th-90th percentiles
+2026-10-11,Bengaluru,315291.58,295795.75,334992.94,Backtest residual 10th-90th percentiles
+2026-10-12,Bengaluru,254859.38,235363.56,274560.74,Backtest residual 10th-90th percentiles
+2026-10-13,Bengaluru,241632.31,222136.48,261333.67,Backtest residual 10th-90th percentiles
+2026-10-14,Bengaluru,243393.81,223897.98,263095.17,Backtest residual 10th-90th percentiles
+2026-10-15,Bengaluru,257019.92,237524.1,276721.28,Backtest residual 10th-90th percentiles
+2026-10-16,Bengaluru,294151.96,274656.13,313853.32,Backtest residual 10th-90th percentiles
+2026-10-17,Bengaluru,334987.58,315491.75,354688.94,Backtest residual 10th-90th percentiles
+2026-10-18,Bengaluru,315291.58,295795.75,334992.94,Backtest residual 10th-90th percentiles
+2026-10-05,Chennai,253296.15,238841.47,279770.76,Backtest residual 10th-90th percentiles
+2026-10-06,Chennai,243134.0,228679.32,269608.6,Backtest residual 10th-90th percentiles
+2026-10-07,Chennai,244421.46,229966.78,270896.07,Backtest residual 10th-90th percentiles
+2026-10-08,Chennai,257612.58,243157.9,284087.18,Backtest residual 10th-90th percentiles
+2026-10-09,Chennai,296797.5,282342.82,323272.1,Backtest residual 10th-90th percentiles
+2026-10-10,Chennai,337735.42,323280.74,364210.03,Backtest residual 10th-90th percentiles
+2026-10-11,Chennai,323736.77,309282.09,350211.37,Backtest residual 10th-90th percentiles
+2026-10-12,Chennai,253296.15,238841.47,279770.76,Backtest residual 10th-90th percentiles
+2026-10-13,Chennai,243134.0,228679.32,269608.6,Backtest residual 10th-90th percentiles
+2026-10-14,Chennai,244421.46,229966.78,270896.07,Backtest residual 10th-90th percentiles
+2026-10-15,Chennai,257612.58,243157.9,284087.18,Backtest residual 10th-90th percentiles
+2026-10-16,Chennai,296797.5,282342.82,323272.1,Backtest residual 10th-90th percentiles
+2026-10-17,Chennai,337735.42,323280.74,364210.03,Backtest residual 10th-90th percentiles
+2026-10-18,Chennai,323736.77,309282.09,350211.37,Backtest residual 10th-90th percentiles
+2026-10-05,Delhi,242898.5,234187.47,274556.72,Backtest residual 10th-90th percentiles
+2026-10-06,Delhi,235783.19,227072.17,267441.42,Backtest residual 10th-90th percentiles
+2026-10-07,Delhi,228458.73,219747.7,260116.95,Backtest residual 10th-90th percentiles
+2026-10-08,Delhi,244176.5,235465.47,275834.72,Backtest residual 10th-90th percentiles
+2026-10-09,Delhi,285705.35,276994.32,317363.57,Backtest residual 10th-90th percentiles
+2026-10-10,Delhi,317966.58,309255.55,349624.8,Backtest residual 10th-90th percentiles
+2026-10-11,Delhi,296365.42,287654.4,328023.65,Backtest residual 10th-90th percentiles
+2026-10-12,Delhi,242898.5,234187.47,274556.72,Backtest residual 10th-90th percentiles
+2026-10-13,Delhi,235783.19,227072.17,267441.42,Backtest residual 10th-90th percentiles
+2026-10-14,Delhi,228458.73,219747.7,260116.95,Backtest residual 10th-90th percentiles
+2026-10-15,Delhi,244176.5,235465.47,275834.72,Backtest residual 10th-90th percentiles
+2026-10-16,Delhi,285705.35,276994.32,317363.57,Backtest residual 10th-90th percentiles
+2026-10-17,Delhi,317966.58,309255.55,349624.8,Backtest residual 10th-90th percentiles
+2026-10-18,Delhi,296365.42,287654.4,328023.65,Backtest residual 10th-90th percentiles
+2026-10-05,Hyderabad,229741.65,213123.92,258328.52,Backtest residual 10th-90th percentiles
+2026-10-06,Hyderabad,217328.96,200711.23,245915.83,Backtest residual 10th-90th percentiles
+2026-10-07,Hyderabad,217400.54,200782.8,245987.4,Backtest residual 10th-90th percentiles
+2026-10-08,Hyderabad,229327.38,212709.65,257914.25,Backtest residual 10th-90th percentiles
+2026-10-09,Hyderabad,268840.08,252222.34,297426.94,Backtest residual 10th-90th percentiles
+2026-10-10,Hyderabad,295279.88,278662.15,323866.75,Backtest residual 10th-90th percentiles
+2026-10-11,Hyderabad,287546.35,270928.61,316133.21,Backtest residual 10th-90th percentiles
+2026-10-12,Hyderabad,229741.65,213123.92,258328.52,Backtest residual 10th-90th percentiles
+2026-10-13,Hyderabad,217328.96,200711.23,245915.83,Backtest residual 10th-90th percentiles
+2026-10-14,Hyderabad,217400.54,200782.8,245987.4,Backtest residual 10th-90th percentiles
+2026-10-15,Hyderabad,229327.38,212709.65,257914.25,Backtest residual 10th-90th percentiles
+2026-10-16,Hyderabad,268840.08,252222.34,297426.94,Backtest residual 10th-90th percentiles
+2026-10-17,Hyderabad,295279.88,278662.15,323866.75,Backtest residual 10th-90th percentiles
+2026-10-18,Hyderabad,287546.35,270928.61,316133.21,Backtest residual 10th-90th percentiles
+2026-10-05,Jaipur,269588.73,250247.63,291443.74,Backtest residual 10th-90th percentiles
+2026-10-06,Jaipur,263190.15,243849.05,285045.17,Backtest residual 10th-90th percentiles
+2026-10-07,Jaipur,264622.12,245281.01,286477.13,Backtest residual 10th-90th percentiles
+2026-10-08,Jaipur,277600.23,258259.13,299455.24,Backtest residual 10th-90th percentiles
+2026-10-09,Jaipur,322945.58,303604.47,344800.59,Backtest residual 10th-90th percentiles
+2026-10-10,Jaipur,365049.35,345708.24,386904.36,Backtest residual 10th-90th percentiles
+2026-10-11,Jaipur,347831.15,328490.05,369686.17,Backtest residual 10th-90th percentiles
+2026-10-12,Jaipur,269588.73,250247.63,291443.74,Backtest residual 10th-90th percentiles
+2026-10-13,Jaipur,263190.15,243849.05,285045.17,Backtest residual 10th-90th percentiles
+2026-10-14,Jaipur,264622.12,245281.01,286477.13,Backtest residual 10th-90th percentiles
+2026-10-15,Jaipur,277600.23,258259.13,299455.24,Backtest residual 10th-90th percentiles
+2026-10-16,Jaipur,322945.58,303604.47,344800.59,Backtest residual 10th-90th percentiles
+2026-10-17,Jaipur,365049.35,345708.24,386904.36,Backtest residual 10th-90th percentiles
+2026-10-18,Jaipur,347831.15,328490.05,369686.17,Backtest residual 10th-90th percentiles
+2026-10-05,Kolkata,236429.15,215500.31,265262.45,Backtest residual 10th-90th percentiles
+2026-10-06,Kolkata,225318.77,204389.93,254152.06,Backtest residual 10th-90th percentiles
+2026-10-07,Kolkata,218144.88,197216.04,246978.18,Backtest residual 10th-90th percentiles
+2026-10-08,Kolkata,236092.5,215163.66,264925.8,Backtest residual 10th-90th percentiles
+2026-10-09,Kolkata,265298.62,244369.77,294131.91,Backtest residual 10th-90th percentiles
+2026-10-10,Kolkata,315538.15,294609.31,344371.45,Backtest residual 10th-90th percentiles
+2026-10-11,Kolkata,295297.73,274368.89,324131.03,Backtest residual 10th-90th percentiles
+2026-10-12,Kolkata,236429.15,215500.31,265262.45,Backtest residual 10th-90th percentiles
+2026-10-13,Kolkata,225318.77,204389.93,254152.06,Backtest residual 10th-90th percentiles
+2026-10-14,Kolkata,218144.88,197216.04,246978.18,Backtest residual 10th-90th percentiles
+2026-10-15,Kolkata,236092.5,215163.66,264925.8,Backtest residual 10th-90th percentiles
+2026-10-16,Kolkata,265298.62,244369.77,294131.91,Backtest residual 10th-90th percentiles
+2026-10-17,Kolkata,315538.15,294609.31,344371.45,Backtest residual 10th-90th percentiles
+2026-10-18,Kolkata,295297.73,274368.89,324131.03,Backtest residual 10th-90th percentiles
+2026-10-05,Mumbai,222482.35,209392.64,251884.18,Backtest residual 10th-90th percentiles
+2026-10-06,Mumbai,210611.04,197521.33,240012.87,Backtest residual 10th-90th percentiles
+2026-10-07,Mumbai,209985.58,196895.87,239387.41,Backtest residual 10th-90th percentiles
+2026-10-08,Mumbai,222275.23,209185.52,251677.06,Backtest residual 10th-90th percentiles
+2026-10-09,Mumbai,250791.12,237701.41,280192.95,Backtest residual 10th-90th percentiles
+2026-10-10,Mumbai,290842.88,277753.18,320244.72,Backtest residual 10th-90th percentiles
+2026-10-11,Mumbai,278296.69,265206.98,307698.52,Backtest residual 10th-90th percentiles
+2026-10-12,Mumbai,222482.35,209392.64,251884.18,Backtest residual 10th-90th percentiles
+2026-10-13,Mumbai,210611.04,197521.33,240012.87,Backtest residual 10th-90th percentiles
+2026-10-14,Mumbai,209985.58,196895.87,239387.41,Backtest residual 10th-90th percentiles
+2026-10-15,Mumbai,222275.23,209185.52,251677.06,Backtest residual 10th-90th percentiles
+2026-10-16,Mumbai,250791.12,237701.41,280192.95,Backtest residual 10th-90th percentiles
+2026-10-17,Mumbai,290842.88,277753.18,320244.72,Backtest residual 10th-90th percentiles
+2026-10-18,Mumbai,278296.69,265206.98,307698.52,Backtest residual 10th-90th percentiles
+2026-10-05,Pune,252830.42,222685.21,273291.1,Backtest residual 10th-90th percentiles
+2026-10-06,Pune,237023.92,206878.71,257484.6,Backtest residual 10th-90th percentiles
+2026-10-07,Pune,238904.38,208759.17,259365.06,Backtest residual 10th-90th percentiles
+2026-10-08,Pune,249036.08,218890.86,269496.75,Backtest residual 10th-90th percentiles
+2026-10-09,Pune,298980.73,268835.52,319441.4,Backtest residual 10th-90th percentiles
+2026-10-10,Pune,329579.0,299433.79,350039.67,Backtest residual 10th-90th percentiles
+2026-10-11,Pune,323147.5,293002.29,343608.17,Backtest residual 10th-90th percentiles
+2026-10-12,Pune,252830.42,222685.21,273291.1,Backtest residual 10th-90th percentiles
+2026-10-13,Pune,237023.92,206878.71,257484.6,Backtest residual 10th-90th percentiles
+2026-10-14,Pune,238904.38,208759.17,259365.06,Backtest residual 10th-90th percentiles
+2026-10-15,Pune,249036.08,218890.86,269496.75,Backtest residual 10th-90th percentiles
+2026-10-16,Pune,298980.73,268835.52,319441.4,Backtest residual 10th-90th percentiles
+2026-10-17,Pune,329579.0,299433.79,350039.67,Backtest residual 10th-90th percentiles
+2026-10-18,Pune,323147.5,293002.29,343608.17,Backtest residual 10th-90th percentiles
+2026-10-05,ALL CITIES,2212283.56,2051622.3800000001,2445110.76,Sum of city-level residual-based intervals
+2026-10-06,ALL CITIES,2110158.7600000002,1949497.58,2342985.96,Sum of city-level residual-based intervals
+2026-10-07,ALL CITIES,2101400.65,1940739.44,2334227.84,Sum of city-level residual-based intervals
+2026-10-08,ALL CITIES,2227106.77,2066445.58,2459933.94,Sum of city-level residual-based intervals
+2026-10-09,ALL CITIES,2577102.44,2416441.22,2809929.6,Sum of city-level residual-based intervals
+2026-10-10,ALL CITIES,2923259.26,2762598.07,3156086.46,Sum of city-level residual-based intervals
+2026-10-11,ALL CITIES,2780553.65,2619892.46,3013380.84,Sum of city-level residual-based intervals
+2026-10-12,ALL CITIES,2212283.56,2051622.3800000001,2445110.76,Sum of city-level residual-based intervals
+2026-10-13,ALL CITIES,2110158.7600000002,1949497.58,2342985.96,Sum of city-level residual-based intervals
+2026-10-14,ALL CITIES,2101400.65,1940739.44,2334227.84,Sum of city-level residual-based intervals
+2026-10-15,ALL CITIES,2227106.77,2066445.58,2459933.94,Sum of city-level residual-based intervals
+2026-10-16,ALL CITIES,2577102.44,2416441.22,2809929.6,Sum of city-level residual-based intervals
+2026-10-17,ALL CITIES,2923259.26,2762598.07,3156086.46,Sum of city-level residual-based intervals
+2026-10-18,ALL CITIES,2780553.65,2619892.46,3013380.84,Sum of city-level residual-based intervals

@@ -1,0 +1,38 @@
+.streamlit/secrets.toml
+.env
+__pycache__/
+*.pyc
+
+# Local development and backup databases
+database/tomato_ads.duckdb
+database/tomato_ads_deployment_backup.duckdb
+
+# Temporary files
+.DS_Store
+# Exclude raw and processed challenge data
+data/
+
+# Exclude local and backup databases
+database/tomato_ads.duckdb
+database/tomato_ads_deployment_backup.duckdb
+
+# Temporary files
+.DS_Store
+
+# Exclude all local databases except the public demo database
+database/*.duckdb
+!database/tomato_ads_public.duckdb
+
+# Dashboard backups and temporary files
+dashboards/*.backup
+dashboards/**/*.backup
+*.tmp
+
+# Streamlit secrets
+.streamlit/
+
+# Private AI evaluation cache
+reports/M6_ai_response_cache.json
+
+# Local credentials and secrets
+.streamlit/secrets.toml

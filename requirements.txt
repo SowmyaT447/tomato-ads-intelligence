@@ -1,0 +1,11 @@
+pandas
+numpy
+duckdb
+streamlit
+plotly
+PyYAML
+statsmodels
+groq
+fastapi
+uvicorn
+sqlglot

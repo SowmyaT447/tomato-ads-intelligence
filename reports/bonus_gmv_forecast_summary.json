@@ -1,0 +1,19 @@
+{
+    "forecast_method": "City-level weekday historical average",
+    "gmv_definition": "Delivered items_value_inr",
+    "training_start": "2026-04-06",
+    "training_end": "2026-09-06",
+    "holdout_start": "2026-09-07",
+    "holdout_end": "2026-10-04",
+    "holdout_days": 28,
+    "forecast_days": 14,
+    "cities": 9,
+    "backtest_mae_inr_per_city_day": 15514.95,
+    "backtest_wape_percent": 5.68,
+    "interval": "80% empirical residual interval",
+    "limitations": [
+        "Weekday averages do not explicitly model trend or growth.",
+        "Intervals are empirical backtest error ranges, not guaranteed bounds.",
+        "Future promotions, weather and market changes may affect actual GMV."
+    ]
+}

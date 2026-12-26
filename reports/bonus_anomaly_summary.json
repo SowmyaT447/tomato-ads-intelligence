@@ -1,0 +1,19 @@
+{
+    "method": "Trailing 28-day median and MAD anomaly detection",
+    "minimum_baseline_days": 14,
+    "robust_z_threshold": 3.0,
+    "minimum_drop_percent": 15.0,
+    "minimum_spend_increase_percent": 15.0,
+    "cities_analysed": 9,
+    "daily_city_records": 1638,
+    "total_alerts": 31,
+    "alert_counts": {
+        "AD_SPEND_SPIKE": 26,
+        "CONVERSION_DROP": 5
+    },
+    "limitations": [
+        "Alerts identify unusual movements, not their causes.",
+        "Rolling baselines can be affected by seasonality and structural changes.",
+        "A detected anomaly needs investigation before business action."
+    ]
+}
