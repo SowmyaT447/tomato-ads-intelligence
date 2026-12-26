@@ -32,13 +32,14 @@ Currency is INR. Dates use the dataset calendar (6 April–4 October 2026). Proj
 - `app_version` and `payment_method`: diagnostic segmentation dimensions.
 
 ## Metric definitions and ambiguity decisions
+
 | Metric | Definition | Important choice |
 |---|---|---|
 | CTR | distinct eligible clicks / served impressions × 100 | Eligible clicks are clicks within campaign dates; denominator is served impressions. M2 benchmark query separately reports raw-click CTR where explicitly defined. |
 | Click conversion rate | distinct converting clicks / distinct eligible clicks × 100 | A converting click has at least one delivered attributed order. Default M2 window is 24 hours. |
 | Attributed revenue | sum of `items_value_inr` for delivered attributed orders | Excludes delivery fee and does not subtract discount. |
 | Attributed ROAS | attributed delivered revenue / ad spend | Label attribution window and spend basis every time. M2 24-hour result uses raw spend; 7-day sensitivity uses eligible spend in its dedicated analysis. |
-| Incremental ROAS | causal incremental revenue / incremental ad spend | Cannot be equated with attributed ROAS. Current city-level DiD is not statistically significant and does not identify a reliable incremental revenue/order count. |
+| Incremental ROAS | estimated incremental delivered GMV / early-city post-period ad spend | The observational DiD point estimate is 0.48x, with a 95% CI of −0.30x to +1.26x. The interval includes zero; this is an uncertain point estimate, not proof of positive causal return. |
 | GMV | sum of `items_value_inr` for delivered orders | Includes attributed and unattributed delivered orders; excludes delivery fee. |
 | AOV | delivered item GMV / delivered order count | Descriptive unless a causal design is used. |
 
