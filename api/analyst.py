@@ -819,7 +819,11 @@ def ask_analyst(question):
                 "AI explanation service is temporarily unavailable."
             ),
             "value": headline_value,
-            "sql": sql
+            "sql": sql,
+            # Chart generation depends on the SQL result, not on
+            # the separate AI explanation call. Preserve charts
+            # when the explanation provider is temporarily unavailable.
+            "chart": build_chart_payload(results)
         }
 
     # --------------------------------------------------
