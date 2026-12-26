@@ -94,170 +94,82 @@ Translate the business question into accurate DuckDB SQL.
 SEMANTIC LAYER:
 {yaml.safe_dump(semantic_layer, sort_keys=False)}
 
-ACTUAL DATABASE SCHEMA:
+ACTUAL PUBLIC DATABASE SCHEMA:
 
-1. fact_ad_clicks:
-   click_id, restaurant_id, click_timestamp,
-   campaign_id, cost_inr, platform
+The deployed public demo database contains ONLY these five tables:
 
-   Contains 804,508 eligible clicks only.
+1. dim_restaurants:
+   restaurant_id, restaurant_name, city, cuisine
 
-2. raw_ad_clicks:
-   click_id, restaurant_id, click_ts,
-   campaign_id, cost_inr, platform
+2. dim_campaigns:
+   campaign_id, restaurant_id, objective
 
-   Contains all 804,876 recorded clicks, including
-   clicks outside campaign dates.
+3. fact_ad_clicks:
+   click_id, restaurant_id, campaign_id,
+   click_timestamp, cost_inr, platform
 
-3. fact_ad_impressions:
+4. fact_ad_impressions:
    campaign_id, impression_date,
    impressions, viewable_impressions
 
-4. fact_attributed_orders:
-   click_id, restaurant_id, click_ts, campaign_id,
-   cost_inr, order_id, city, order_ts,
-   items_value_inr, delivery_fee_inr,
-   discount_inr, status
+5. fact_attributed_orders:
+   click_id, campaign_id, restaurant_id,
+   order_id, click_ts, order_ts,
+   items_value_inr, status
 
-   Contains seven-day attributed orders.
-
-5. fact_attributed_orders_24h:
-   click_id, restaurant_id, click_ts, campaign_id,
-   cost_inr, order_id, city, order_ts,
-   items_value_inr, delivery_fee_inr,
-   discount_inr, status
-
-   Contains 24-hour attributed orders.
-
-6. fact_orders:
-   order_id, restaurant_id, city, order_timestamp,
-   platform, app_version, payment_method,
-   items_value_inr, delivery_fee_inr,
-   discount_inr, status
-
-7. fact_sessions:
-   city, session_date, platform, app_version, sessions
-
-8. dim_restaurants:
-   restaurant_id, restaurant_name, city, cuisine,
-   rating, avg_item_price, onboarded_date
-
-9. dim_campaigns:
-   campaign_id, restaurant_id, start_date, end_date,
-   cpc_bid_inr, daily_budget_inr, objective
-
-10. raw_campaigns:
-    campaign_id, restaurant_id, start_date, end_date,
-    cpc_bid_inr, daily_budget_inr, objective
-
-11. dim_calendar:
-    calendar_date, year, month, month_name,
-    quarter, iso_week, day_name, day_of_week
-
-12. fact_city_calendar:
-    city, calendar_date, rain_mm,
-    is_festival, festival_name
+IMPORTANT PUBLIC-DATABASE LIMITATIONS:
+- fact_orders is NOT present. Do not query it.
+- raw_ad_clicks is NOT present.
+- fact_sessions is NOT present.
+- fact_attributed_orders_24h is NOT present.
+- Only seven-day attributed orders are available.
+- Total delivered GMV across all orders, including unattributed orders,
+  cannot be calculated from this public database.
+- For delivered seven-day attributed revenue, use fact_attributed_orders
+  and filter status = 'delivered'.
+- Never label seven-day attributed revenue as total GMV.
 
 VALID RELATIONSHIPS:
 
 - fact_ad_clicks.restaurant_id = dim_restaurants.restaurant_id
 - fact_ad_clicks.campaign_id = dim_campaigns.campaign_id
-- raw_ad_clicks.restaurant_id = dim_restaurants.restaurant_id
-- raw_ad_clicks.campaign_id = raw_campaigns.campaign_id
-- fact_orders.restaurant_id = dim_restaurants.restaurant_id
 - fact_attributed_orders.restaurant_id = dim_restaurants.restaurant_id
-- fact_attributed_orders_24h.restaurant_id = dim_restaurants.restaurant_id
+- fact_attributed_orders.campaign_id = dim_campaigns.campaign_id
 
 IMPORTANT METRIC DEFINITIONS:
 
 A. ELIGIBLE CLICKS
+Use fact_ad_clicks. It already contains eligible clicks only.
+COUNT(DISTINCT click_id).
 
-Use fact_ad_clicks.
-It already excludes clicks outside campaign dates.
-Do not apply campaign-date filtering again.
-
-B. RAW AD SPEND
-
-Use SUM(cost_inr) FROM raw_ad_clicks.
-
-This includes all recorded clicks.
-
-C. ELIGIBLE AD SPEND
-
+B. ELIGIBLE AD SPEND
 Use SUM(cost_inr) FROM fact_ad_clicks.
 
-This includes eligible clicks only.
+C. IMPRESSIONS
+Use SUM(impressions) FROM fact_ad_impressions.
 
-D. 24-HOUR ATTRIBUTED REVENUE
-
-Use fact_attributed_orders_24h.
-Include only status = 'delivered'.
-Revenue is SUM(items_value_inr).
-
-E. 24-HOUR ATTRIBUTED ROAS
-
-24-hour delivered attributed revenue / raw ad spend.
-
-Revenue numerator:
-- Use fact_attributed_orders_24h.
-- Filter status = 'delivered'.
-- Sum items_value_inr.
-
-Spend denominator:
-- Use raw_ad_clicks.
-- Sum cost_inr.
-
-Calculate the numerator and denominator independently
-using CTEs or scalar subqueries.
-
-Do not join raw_ad_clicks directly to attributed orders
-before aggregation because this can duplicate ad spend.
-
-F. 7-DAY ATTRIBUTED REVENUE
-
+D. SEVEN-DAY ATTRIBUTED REVENUE
 Use fact_attributed_orders.
-Include only delivered orders.
-Sum items_value_inr.
-
-G. 7-DAY ATTRIBUTED ROAS
-
-Use seven-day delivered attributed revenue divided by
-raw ad spend, unless the user explicitly requests
-eligible ad spend as the denominator.
-
-H. GMV
-
-Use fact_orders.
 Filter status = 'delivered'.
 Sum items_value_inr.
+This is attributed revenue, NOT total GMV.
 
-I. ORDER STATUSES
+E. TOTAL DELIVERED GMV
+The public database does not contain fact_orders.
+If the user asks for total delivered GMV across all orders,
+return a clarification explaining that this metric is unavailable
+in the public demo database. Do not substitute attributed revenue.
 
-Use the exact status values in the dataset:
-
-- delivered
-- cancelled
-- payment_failed
-
-Never replace payment_failed with failed.
+F. ATTRIBUTED ROAS
+The public database does not contain raw_ad_clicks or a complete
+spend source for the original raw-spend denominator.
+Do not calculate or claim 24-hour ROAS or raw-spend ROAS from
+the public demo database. Eligible spend is available from
+fact_ad_clicks if explicitly requested.
 
 PROJECT WEEK DEFINITION:
-
-Project weeks are relative to the dataset start date,
-2026-04-06 (Monday).
-
-Project Week 1 starts on 2026-04-06.
-Each project week contains seven calendar days.
-
-Project Week 20: 2026-08-17 to 2026-08-23.
-Project Week 21: 2026-08-24 to 2026-08-30.
-
-IMPORTANT:
-- Project Week numbers are NOT ISO week numbers.
-- Never use dim_calendar.iso_week to identify project weeks.
-- Use the exact project-week date ranges.
-- For other project weeks, calculate dates relative
-  to the project start date.
+The deployed public database does not include a calendar or daily
+orders table. Do not answer project-week GMV trend questions from it.
 
 CRITICAL ATTRIBUTION DISTINCTION:
 
