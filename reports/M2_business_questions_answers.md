@@ -10,23 +10,23 @@ These attribution results measure revenue associated with ad clicks, not proven 
 
 ## Business questions
 
-| # | Question | Answer |
+| # | Question | Answer | SQL query reference |
 |---|---|---|
-| 1 | What was total GMV over six months? | ₹44,02,28,493 |
-| 2 | How many restaurants ran Boost at least once? | 411 |
-| 3 | What was overall Boost CTR? | 2.29% |
-| 4 | What share of Boost clicks led to an order? | 5.24% |
-| 5 | What was total ad spend? | ₹77,74,394.02 |
-| 6 | What was sales-measured ROAS? | 3.12x |
-| 7 | Which city had the highest CTR? | Ahmedabad – 3.33% |
-| 8 | Which cuisine converted clicks best? | Pizza – 5.96% |
-| 9 | Is there a meaningful AOV difference between restaurants with and without Boost? | No meaningful difference: ₹573.55 for Boost restaurants versus ₹573.92 for non-Boost restaurants. Difference: ₹0.37 (0.06%), comparing post-launch periods. |
-| 10 | Which week had the lowest GMV in Kolkata? | Week starting 24 August 2026; down ₹3,96,176 (20.9%) from the previous week. |
-| 11 | What share of orders were cancelled or payment failed? | 3.95% cancelled; 1.59% payment failed. |
-| 12 | Which restaurant spent the most? | RCHE093 – Che Street Food Kitchen 93, ₹40,783.67. |
-| 13 | What share of spend came from the top 10% of advertisers? | 19.26% (approximately 19.3%). |
-| 14 | How did Week 21 GMV change against Week 20? | Increased by ₹1,14,736 (0.67%). |
-| 15 | How many distinct customers clicked and then ordered from that restaurant? | 34,483. |
+| 1 | What was total GMV over six months? | ₹44,02,28,493 | [Q1](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 2 | How many restaurants ran Boost at least once? | 411 | [Q2](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 3 | What was overall Boost CTR? | 2.29% | [Q3](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 4 | What share of Boost clicks led to an order? | 5.24% | [Q4](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 5 | What was total ad spend? | ₹77,74,394.02 | [Q5](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 6 | What was sales-measured ROAS? | 3.12x | [Q6](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 7 | Which city had the highest CTR? | Ahmedabad – 3.33% | [Q7](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 8 | Which cuisine converted clicks best? | Pizza – 5.96% | [Q8](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 9 | Is there a meaningful AOV difference between restaurants with and without Boost? | No meaningful difference: ₹573.55 for Boost restaurants versus ₹573.92 for non-Boost restaurants. Difference: ₹0.37 (0.06%), comparing post-launch periods. | [Q9](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 10 | Which week had the lowest GMV in Kolkata? | Week starting 24 August 2026; down ₹3,96,176 (20.9%) from the previous week. | [Q10](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 11 | What share of orders were cancelled or payment failed? | 3.95% cancelled; 1.59% payment failed. | [Q11](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 12 | Which restaurant spent the most? | RCHE093 – Che Street Food Kitchen 93, ₹40,783.67. | [Q12](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 13 | What share of spend came from the top 10% of advertisers? | 19.26% (approximately 19.3%). | [Q13](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 14 | How did Week 21 GMV change against Week 20? | Increased by ₹1,14,736 (0.67%). | [Q14](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 15 | How many distinct customers clicked and then ordered from that restaurant? | 34,483. | [Q15](../notebooks/60_m2_sql_reconciliation.py#L1) |
 
 ## Methodology and definitions
 
