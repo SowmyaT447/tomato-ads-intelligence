@@ -326,7 +326,6 @@ USER QUESTION:
                 "content": prompt
             }
         ],
-        ],
         max_tokens=4000
     )
 
@@ -434,7 +433,6 @@ Return:
                 "role": "user",
                 "content": prompt
             }
-        ],
         ],
         max_tokens=500
     )
