@@ -12,7 +12,7 @@ These attribution results measure revenue associated with ad clicks, not proven 
 
 | # | Question | Answer | SQL query reference |
 |---|---|---|
-| 1 | What was total GMV over six months? | ₹44,02,28,493 | [Q1](../notebooks/60_m2_sql_reconciliation.py#L1) |
+| 1 | What was total GMV over six months? | ₹44,02,28,493 | [Q1](../notebooks/60_m2_sql_reconciliation.py) |
 | 2 | How many restaurants ran Boost at least once? | 411 | [Q2](../notebooks/60_m2_sql_reconciliation.py#L1) |
 | 3 | What was overall Boost CTR? | 2.29% | [Q3](../notebooks/60_m2_sql_reconciliation.py#L1) |
 | 4 | What share of Boost clicks led to an order? | 5.24% | [Q4](../notebooks/60_m2_sql_reconciliation.py#L1) |
