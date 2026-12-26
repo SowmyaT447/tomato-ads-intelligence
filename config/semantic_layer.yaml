@@ -1,7 +1,6 @@
-
 project:
   name: Tomato Ads Intelligence
-  description: Read-only business analytics for Tomato Ads Boost campaigns.
+  description: Read-only analytics using the public demo database.
   currency: INR
 
 database:
@@ -9,230 +8,66 @@ database:
   path: database/tomato_ads_public.duckdb
 
 tables:
-  fact_ad_clicks:
-    description: Eligible advertising clicks during campaign dates.
-    columns:
-      - click_id
-      - restaurant_id
-      - campaign_id
-      - click_timestamp
-      - cost_inr
-      - platform
-
-  raw_ad_clicks:
-    description: All recorded advertising clicks, including clicks outside campaign dates.
-    columns:
-      - click_id
-      - restaurant_id
-      - click_ts
-      - campaign_id
-      - cost_inr
-      - platform
-
-  fact_ad_impressions:
-    description: Daily campaign-level advertising impressions.
-    columns:
-      - campaign_id
-      - impression_date
-      - impressions
-      - viewable_impressions
-
-  fact_attributed_orders:
-    description: Orders attributed using a seven-day last-click attribution window.
-    columns:
-      - click_id
-      - restaurant_id
-      - click_ts
-      - campaign_id
-      - cost_inr
-      - order_id
-      - city
-      - order_ts
-      - items_value_inr
-      - delivery_fee_inr
-      - discount_inr
-      - status
-
-  fact_attributed_orders_24h:
-    description: Orders attributed using a 24-hour last-click attribution window.
-    columns:
-      - click_id
-      - restaurant_id
-      - click_ts
-      - campaign_id
-      - cost_inr
-      - order_id
-      - city
-      - order_ts
-      - items_value_inr
-      - delivery_fee_inr
-      - discount_inr
-      - status
-
-  fact_orders:
-    description: Cleaned order-level records.
-    columns:
-      - order_id
-      - restaurant_id
-      - city
-      - order_timestamp
-      - platform
-      - app_version
-      - payment_method
-      - items_value_inr
-      - delivery_fee_inr
-      - discount_inr
-      - status
-
-  fact_sessions:
-    description: Daily app and web sessions by city and platform.
-    columns:
-      - city
-      - session_date
-      - platform
-      - app_version
-      - sessions
-
   dim_restaurants:
-    description: Restaurant master data.
-    columns:
-      - restaurant_id
-      - restaurant_name
-      - city
-      - cuisine
-      - rating
-      - avg_item_price
-      - onboarded_date
-
+    description: Public restaurant dimension.
+    columns: [restaurant_id, restaurant_name, city, cuisine]
   dim_campaigns:
-    description: Campaign metadata.
-    columns:
-      - campaign_id
-      - restaurant_id
-      - start_date
-      - end_date
-      - cpc_bid_inr
-      - daily_budget_inr
-      - objective
-
-  raw_campaigns:
-    description: Original Boost campaign information.
-    columns:
-      - campaign_id
-      - restaurant_id
-      - start_date
-      - end_date
-      - cpc_bid_inr
-      - daily_budget_inr
-      - objective
-
-  dim_calendar:
-    description: Calendar dimension.
-    columns:
-      - calendar_date
-      - year
-      - month
-      - month_name
-      - quarter
-      - iso_week
-      - day_name
-      - day_of_week
-
-  fact_city_calendar:
-    description: Daily city-level weather and festival information.
-    columns:
-      - city
-      - calendar_date
-      - rain_mm
-      - is_festival
-      - festival_name
+    description: Public campaign dimension.
+    columns: [campaign_id, restaurant_id, objective]
+  fact_ad_clicks:
+    description: Eligible advertising clicks only.
+    columns: [click_id, restaurant_id, campaign_id, click_timestamp, cost_inr, platform]
+  fact_ad_impressions:
+    description: Campaign-level impression records.
+    columns: [campaign_id, impression_date, impressions, viewable_impressions]
+  fact_attributed_orders:
+    description: Seven-day attributed orders; this is not the complete orders table.
+    columns: [click_id, campaign_id, restaurant_id, order_id, click_ts, order_ts, items_value_inr, status]
 
 metric_definitions:
   eligible_clicks:
-    description: Clicks occurring within campaign start and end dates.
+    description: Distinct eligible clicks.
     formula: COUNT(DISTINCT click_id)
     source: fact_ad_clicks
-
-  raw_clicks:
-    description: All recorded clicks, including clicks outside campaign dates.
-    formula: COUNT(DISTINCT click_id)
-    source: raw_ad_clicks
-
-  ad_spend:
-    description: Total cost of all recorded clicks, including clicks outside campaign dates.
-    formula: SUM(cost_inr)
-    source: raw_ad_clicks
-
   eligible_ad_spend:
-    description: Cost of clicks within campaign dates.
+    description: Spend on eligible clicks only.
     formula: SUM(cost_inr)
     source: fact_ad_clicks
-
   impressions:
-    description: Total campaign impressions.
+    description: Total served impressions.
     formula: SUM(impressions)
     source: fact_ad_impressions
-
   ctr:
-    description: Eligible clicks divided by served impressions.
+    description: Eligible clicks divided by impressions multiplied by 100.
     formula: eligible_clicks / impressions * 100
     source: fact_ad_clicks and fact_ad_impressions
-
   delivered_attributed_orders_7d:
     description: Distinct delivered orders attributed within seven days.
     formula: COUNT(DISTINCT order_id) WHERE status = 'delivered'
     source: fact_attributed_orders
-
   attributed_revenue_7d:
-    description: Delivered item revenue attributed within seven days.
+    description: Delivered item revenue attributed within seven days; not total GMV.
     formula: SUM(items_value_inr) WHERE status = 'delivered'
     source: fact_attributed_orders
 
-  delivered_attributed_orders_24h:
-    description: Distinct delivered orders attributed within 24 hours.
-    formula: COUNT(DISTINCT order_id) WHERE status = 'delivered'
-    source: fact_attributed_orders_24h
-
-  attributed_revenue_24h:
-    description: Delivered item revenue attributed within 24 hours.
-    formula: SUM(items_value_inr) WHERE status = 'delivered'
-    source: fact_attributed_orders_24h
-
-  attributed_roas_24h:
-    description: 24-hour attributed delivered revenue divided by total raw ad spend. This is not incremental ROAS.
-    formula: attributed_revenue_24h / ad_spend
-    source: fact_attributed_orders_24h and raw_ad_clicks
-
-  attributed_roas_7d:
-    description: Seven-day attributed delivered revenue divided by total raw ad spend. This is not incremental ROAS.
-    formula: attributed_revenue_7d / ad_spend
-    source: fact_attributed_orders and raw_ad_clicks
-
-  delivered_gmv:
-    description: Total item value of delivered orders, attributed or unattributed.
-    formula: SUM(items_value_inr) WHERE status = 'delivered'
-    source: fact_orders
-
 business_rules:
   attribution:
-    primary_window_hours: 24
-    sensitivity_window_days: 7
+    available_window_days: 7
     method: last_click
-    matching: same_customer_and_restaurant
     revenue_status: delivered
-
   revenue:
-    headline_field: items_value_inr
+    field: items_value_inr
     include_delivery_fee: false
     subtract_discount: false
-
-  campaign_clicks:
-    only_eligible_clicks: true
-    eligibility: click date between campaign start and end dates inclusive
-
+  public_database_limits:
+    complete_orders_table_available: false
+    raw_clicks_table_available: false
+    sessions_table_available: false
+    24_hour_attribution_table_available: false
+    total_delivered_gmv_available: false
+    raw_ad_spend_available: false
   incrementality:
-    warning: Attributed ROAS is not incremental ROAS.
-    did_result: Positive point estimate but not statistically significant.
+    warning: Attributed revenue is not incremental revenue.
     causal_claims_allowed: false
 
 security:
