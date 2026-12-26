@@ -475,7 +475,52 @@ def extract_headline_value(results):
 
 
 # ==================================================
-# 7. MAIN ANALYST FUNCTION
+# 7. BUILD CHART-READY DATA FROM QUERY RESULTS
+# ==================================================
+
+def build_chart_payload(results):
+    """
+    Return a compact chart specification for multi-row results
+    with one categorical/date column and at least one numeric column.
+    Values come directly from DuckDB; no chart is created for
+    single-row KPI results or unsupported result shapes.
+    """
+
+    if results is None or results.empty or len(results) < 2:
+        return None
+
+    numeric_columns = list(
+        results.select_dtypes(include="number").columns
+    )
+    category_columns = [
+        column for column in results.columns
+        if column not in numeric_columns
+    ]
+
+    if not numeric_columns or not category_columns:
+        return None
+
+    x_key = category_columns[0]
+    chart_data = json.loads(
+        results[[x_key] + numeric_columns].head(100).to_json(
+            orient="records",
+            date_format="iso"
+        )
+    )
+
+    return {
+        "chart_type": "bar",
+        "x_key": x_key,
+        "series": [
+            {"data_key": column, "label": column}
+            for column in numeric_columns
+        ],
+        "data": chart_data
+    }
+
+
+# ==================================================
+# 8. MAIN ANALYST FUNCTION
 # ==================================================
 
 def ask_analyst(question):
@@ -749,9 +794,11 @@ def ask_analyst(question):
         ),
 
         # Use only the value extracted from DuckDB.
-        # Never substitute an AI-generated value when
-        # the SQL result contains multiple rows.
         "value": headline_value,
 
-        "sql": sql
+        "sql": sql,
+
+        # Chart-ready data is returned only when the SQL result
+        # contains multiple categories and numeric measures.
+        "chart": build_chart_payload(results)
     }
