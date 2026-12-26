@@ -772,7 +772,7 @@ def ask_analyst(question):
     try:
 
         generated = generate_sql(
-            client,
+            None,
             question,
             semantic_layer
         )
@@ -907,7 +907,7 @@ def ask_analyst(question):
     try:
 
         explanation = explain_results(
-            client,
+            None,
             question,
             sql,
             results
