@@ -6,17 +6,18 @@
 - **Swagger/OpenAPI:** https://tomato-ads-ai-analyst.onrender.com/docs
 - **Question endpoint:** `POST /api/ask`
 - **Host:** Render
-- **Model provider:** Groq, model `openai/gpt-oss-120b`
+- **Primary model provider:** Groq, model `openai/gpt-oss-120b`
+- **Fallback model provider:** Gemini Developer API, model `gemini-3.8-flash`, using the OpenAI-compatible Chat Completions endpoint.
 - **Database:** Read-only DuckDB public demonstration database.
 
-The repository includes a Render blueprint (`render.yaml`) and supports the `GROQ_API_KEY` environment variable. The API uses the included public demo DuckDB database when the private deployment database is not present.
+The repository includes a Render blueprint (`render.yaml`) and supports `GROQ_API_KEY` (primary provider) and `GEMINI_API_KEY` (fallback provider) environment variables. The API uses the included public demo DuckDB database when the private deployment database is not present.
 
 ## Deploy or redeploy
 
 1. Sign in to Render and open the existing Tomato Ads AI Analyst service (or choose **New → Blueprint** for a first deployment).
 2. Confirm it is connected to the public GitHub repository `SowmyaT447/tomato-ads-intelligence` and the `main` branch.
 3. Confirm the service uses the repository's `render.yaml` blueprint.
-4. Set `GROQ_API_KEY` as a secret environment variable in Render. Never commit the key to GitHub.
+4. Set `GROQ_API_KEY` and `GEMINI_API_KEY` as secret environment variables in Render. Never commit either key to GitHub.
 5. Deploy the latest commit and wait for the service to become healthy.
 6. Open the service URL and `/docs`, then test `POST /api/ask`.
 
@@ -39,7 +40,7 @@ Also test:
 
 ## Provider quota and evaluation caveat
 
-The API can be reachable while the Groq model provider is rate-limited. An HTTP 200 response alone does not mean a business question was answered. If the model provider returns HTTP 429 during SQL generation, the API returns no SQL or numeric value; the request must be classified as blocked/not evaluated, not as a wrong numerical answer.
+The API tries Groq first and automatically tries Gemini if Groq fails. Both providers can still be unavailable due to their own quotas, billing, model access or service incidents. The API can be reachable while a model provider is rate-limited. An HTTP 200 response alone does not mean a business question was answered. If the model provider returns HTTP 429 during SQL generation, the API returns no SQL or numeric value; the request must be classified as blocked/not evaluated, not as a wrong numerical answer.
 
 The cached 20/20 evaluation is not a fresh live 20-question accuracy measurement. The uncached live run completed seven correct numerical checks before the provider's daily request quota was exhausted; the remaining questions were blocked. A complete live 20-question evaluation requires sufficient provider quota.
 
