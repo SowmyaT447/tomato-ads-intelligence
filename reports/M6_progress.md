@@ -63,5 +63,6 @@ The quota failure is an external model-provider limit, not evidence that the 13 
 
 - Cached evaluation results: `reports/M6_evaluation_results.csv`
 - Fresh live evaluation runner: `scripts/evaluate_live_api.py`
+- Nine-city categorical coverage smoke test: `scripts/test_city_coverage.py` (run after provider quota reset; not yet executed successfully)
 - Fresh live evaluation output is generated locally at `reports/M6_live_api_evaluation.csv`; it is not represented as a complete 20-question pass.
 - Semantic layer: `config/semantic_layer.yaml`
