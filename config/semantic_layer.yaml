@@ -14,8 +14,11 @@ tables:
   dim_campaigns:
     description: Public campaign dimension.
     columns: [campaign_id, restaurant_id, objective]
+  raw_ad_clicks:
+    description: All advertising clicks, including clicks excluded from eligibility-based attribution.
+    columns: [click_id, restaurant_id, campaign_id, click_ts, cost_inr, platform]
   fact_ad_clicks:
-    description: Eligible advertising clicks only.
+    description: Eligible advertising clicks only; use for eligibility-based attribution metrics.
     columns: [click_id, restaurant_id, campaign_id, click_timestamp, cost_inr, platform]
   fact_ad_impressions:
     description: Campaign-level impression records.
@@ -25,6 +28,14 @@ tables:
     columns: [click_id, campaign_id, restaurant_id, order_id, click_ts, order_ts, items_value_inr, status]
 
 metric_definitions:
+  total_ad_clicks:
+    description: Total raw advertising clicks, including clicks not eligible for attribution.
+    formula: COUNT(DISTINCT click_id)
+    source: raw_ad_clicks
+  total_ad_spend:
+    description: Total advertising spend across all raw clicks. Use this for the default total ad spend question.
+    formula: SUM(cost_inr)
+    source: raw_ad_clicks
   eligible_clicks:
     description: Distinct eligible clicks.
     formula: COUNT(DISTINCT click_id)
@@ -61,11 +72,11 @@ business_rules:
     subtract_discount: false
   public_database_limits:
     complete_orders_table_available: false
-    raw_clicks_table_available: false
+    raw_clicks_table_available: true
     sessions_table_available: false
     24_hour_attribution_table_available: false
     total_delivered_gmv_available: false
-    raw_ad_spend_available: false
+    raw_ad_spend_available: true
   incrementality:
     warning: Attributed revenue is not incremental revenue.
     causal_claims_allowed: false
