@@ -6,7 +6,7 @@ project:
 
 database:
   type: DuckDB
-  path: database/tomato_ads_deployment.duckdb
+  path: database/tomato_ads_public.duckdb
 
 tables:
   fact_ad_clicks:
