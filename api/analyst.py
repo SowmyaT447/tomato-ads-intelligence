@@ -499,7 +499,7 @@ def ask_analyst(question):
     # --------------------------------------------------
 
     relative_period = re.search(
-        r"\\b(?:last|past|previous)\\s+\\d+\\s+(?:days?|weeks?|months?)\\b",
+        r"\b(?:last|past|previous)\s+\d+\s+(?:days?|weeks?|months?)\b",
         question,
         re.IGNORECASE
     )
