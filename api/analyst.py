@@ -240,6 +240,24 @@ Use the exact status values in the dataset:
 
 Never replace payment_failed with failed.
 
+PROJECT WEEK DEFINITION:
+
+Project weeks are relative to the dataset start date,
+2026-04-06 (Monday).
+
+Project Week 1 starts on 2026-04-06.
+Each project week contains seven calendar days.
+
+Project Week 20: 2026-08-17 to 2026-08-23.
+Project Week 21: 2026-08-24 to 2026-08-30.
+
+IMPORTANT:
+- Project Week numbers are NOT ISO week numbers.
+- Never use dim_calendar.iso_week to identify project weeks.
+- Use the exact project-week date ranges.
+- For other project weeks, calculate dates relative
+  to the project start date.
+
 CRITICAL ATTRIBUTION DISTINCTION:
 
 "24-hour attribution" means an order was attributed
@@ -258,7 +276,7 @@ Only apply CURRENT_TIMESTAMP or a recent-date filter
 if the user explicitly asks for activity in the last
 24 hours.
 
-CLICK CONVERSION RATE — CRITICAL METRIC DEFINITION:
+CLICK CONVERSION RATE - CRITICAL METRIC DEFINITION:
 
 Click conversion rate measures the percentage of distinct
 eligible ad clicks that resulted in at least one delivered
@@ -310,7 +328,8 @@ STRICT SQL AND SECURITY RULES:
 3. Never generate INSERT, UPDATE, DELETE, DROP,
    CREATE, ALTER, COPY, ATTACH or other write operations.
 4. Never reference customer_id or expose personal data.
-5. Never use SELECT *.
+5. Never use SELECT *, including when selecting from a CTE.
+   Every final SELECT must explicitly list all required columns.
 6. Use explicit column names and meaningful aliases.
 7. Do not invent tables, columns or relationships.
 8. Avoid unnecessary joins.
@@ -325,6 +344,12 @@ STRICT SQL AND SECURITY RULES:
 16. Return one numeric result for numerical questions.
 17. Use COUNT(DISTINCT order_id) when appropriate.
 18. Do not expose customer-level identifiers.
+19. For multi-CTE analytical queries, explicitly list
+    every output column in the final SELECT statement.
+20. Never use SELECT * in the final query, even if
+    all columns come from a previously defined CTE.
+21. For week-over-week comparisons, return both periods,
+    their metrics, and percentage changes when requested.
 
 Return valid JSON only:
 
@@ -361,13 +386,26 @@ USER QUESTION:
             }
         ],
         temperature=0,
-        max_completion_tokens=1500
+        max_completion_tokens=4000
     )
 
-    content = response.choices[0].message.content
+    if not response.choices:
+         raise ValueError("Groq returned no response choices.")
+
+    choice = response.choices[0]
+    content = choice.message.content
+
+    if not content:
+        print("GROQ EMPTY RESPONSE")
+        print("Finish reason:", choice.finish_reason)
+        print("Usage:", response.usage)
+
+        raise ValueError(
+            f"Groq returned empty content. "
+            f"Finish reason: {choice.finish_reason}"
+        )
 
     return parse_json_response(content)
-
 
 # ==================================================
 # 5. EXPLAIN SQL RESULTS
@@ -454,14 +492,21 @@ Return valid JSON only:
 def extract_headline_value(results):
 
     """
-    Extract the most relevant numeric headline metric
-    directly from DuckDB results.
+    Extract a headline numeric metric only when
+    the SQL result contains exactly one row.
+
+    Multi-row results do not have one universal
+    headline value.
     """
 
     if results is None or results.empty:
         return None
 
-    # Prefer meaningful metric columns over intermediate counts.
+    # Do not arbitrarily select the first row
+    # from a multi-row result.
+    if len(results) != 1:
+        return None
+
     priority_keywords = [
         "conversion_rate",
         "roas",
@@ -475,12 +520,14 @@ def extract_headline_value(results):
     ]
 
     for keyword in priority_keywords:
+
         matching_columns = [
             column for column in results.columns
             if keyword in column.lower()
         ]
 
         for column in matching_columns:
+
             value = results.iloc[0][column]
 
             if hasattr(value, "item"):
@@ -490,7 +537,8 @@ def extract_headline_value(results):
                 if math.isfinite(value):
                     return value
 
-    # Fallback for queries without a recognised metric column.
+    # Fallback for single-row queries without
+    # a recognised metric column.
     numeric_columns = results.select_dtypes(
         include="number"
     ).columns
@@ -503,10 +551,13 @@ def extract_headline_value(results):
     if hasattr(value, "item"):
         value = value.item()
 
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
+    if isinstance(value, (int, float)):
+        if isinstance(value, float) and not math.isfinite(value):
+            return None
 
-    return value
+        return value
+
+    return None
 
 
 # ==================================================
@@ -722,15 +773,10 @@ def ask_analyst(question):
             "The query executed successfully."
         ),
 
-        "value": (
-            headline_value
-            if headline_value is not None
-            else (
-                str(explanation.get("value"))
-                if explanation.get("value") is not None
-                else None
-            )
-        ),
+        # Use only the value extracted from DuckDB.
+        # Never substitute an AI-generated value when
+        # the SQL result contains multiple rows.
+        "value": headline_value,
 
         "sql": sql
     }
