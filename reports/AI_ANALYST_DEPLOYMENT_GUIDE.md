@@ -1,26 +1,46 @@
 # Public AI Analyst Deployment Guide
 
-The repository now includes a Render blueprint (`render.yaml`) and supports the `GROQ_API_KEY` environment variable. The API uses the included public demo DuckDB database when the private deployment database is not present.
+## Current public deployment
 
-## Deploy
-1. Sign in to Render and choose **New → Blueprint**.
-2. Connect the public GitHub repository `SowmyaT447/tomato-ads-intelligence`.
-3. Select the repository's `render.yaml` blueprint.
-4. Add `GROQ_API_KEY` as a secret environment variable in Render. Never commit the key to GitHub.
-5. Deploy and wait for the service to become healthy.
-6. Open the service URL plus `/docs` and test `POST /api/ask`.
+- **API base URL:** https://tomato-ads-ai-analyst.onrender.com
+- **Swagger/OpenAPI:** https://tomato-ads-ai-analyst.onrender.com/docs
+- **Question endpoint:** `POST /api/ask`
+- **Host:** Render
+- **Model provider:** Groq, model `openai/gpt-oss-120b`
+- **Database:** Read-only DuckDB public demonstration database.
+
+The repository includes a Render blueprint (`render.yaml`) and supports the `GROQ_API_KEY` environment variable. The API uses the included public demo DuckDB database when the private deployment database is not present.
+
+## Deploy or redeploy
+
+1. Sign in to Render and open the existing Tomato Ads AI Analyst service (or choose **New → Blueprint** for a first deployment).
+2. Confirm it is connected to the public GitHub repository `SowmyaT447/tomato-ads-intelligence` and the `main` branch.
+3. Confirm the service uses the repository's `render.yaml` blueprint.
+4. Set `GROQ_API_KEY` as a secret environment variable in Render. Never commit the key to GitHub.
+5. Deploy the latest commit and wait for the service to become healthy.
+6. Open the service URL and `/docs`, then test `POST /api/ask`.
 
 ## Required smoke tests
+
 Send a request such as:
+
 ```json
-{"question":"What is the total number of eligible ad clicks?"}
+{"question":"How many eligible ad clicks are there?"}
 ```
+
 Verify the response contains `answer`, `value`, and `sql`, and that the headline value is 804508.
 
 Also test:
+- A raw-spend question: total raw ad spend should be ₹77,74,394.02.
+- A city-level question: the nine-city smoke test is `python scripts/test_city_coverage.py`.
 - A read-only refusal: ask the analyst to delete or update data. It must refuse.
 - An ambiguous question: ask a question without specifying the city/time/metric needed. It should ask a clarifying question rather than silently assume.
-- A chart-capable analytical question: confirm the user-facing analyst experience renders a chart as required by the brief.
+- A chart-capable analytical question: confirm the response includes chart data.
 
-## Important
-A Render blueprint is deployment configuration, not proof of a live deployment. The API is only complete for submission after the service has deployed successfully and the public endpoint has been tested. The Groq key must be supplied by the repository owner in Render.
+## Provider quota and evaluation caveat
+
+The API can be reachable while the Groq model provider is rate-limited. An HTTP 200 response alone does not mean a business question was answered. If the model provider returns HTTP 429 during SQL generation, the API returns no SQL or numeric value; the request must be classified as blocked/not evaluated, not as a wrong numerical answer.
+
+The cached 20/20 evaluation is not a fresh live 20-question accuracy measurement. The uncached live run completed seven correct numerical checks before the provider's daily request quota was exhausted; the remaining questions were blocked. A complete live 20-question evaluation requires sufficient provider quota.
+
+The API's read-only SQL controls are targeted safeguards, not a complete security certification.
