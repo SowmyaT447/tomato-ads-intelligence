@@ -21,10 +21,40 @@ class AskRequest(BaseModel):
 
 
 class AskResponse(BaseModel):
-    answer: str
-    value: str | None = None
-    sql: str | None = None
-    chart: dict[str, Any] | None = None
+    answer: str = Field(
+        ...,
+        description="Natural-language answer or safe fallback summary."
+    )
+    value: str | None = Field(
+        default=None,
+        description="Headline value for single-row KPI results."
+    )
+    sql: str | None = Field(
+        default=None,
+        description="Read-only SQL query executed against the demo database."
+    )
+    chart: dict[str, Any] | None = Field(
+        default=None,
+        description=(
+            "Optional chart payload. Includes chart_type, x_key, "
+            "series, and data for supported multi-row query results."
+        ),
+        json_schema_extra={
+            "examples": [
+                {
+                    "chart_type": "bar",
+                    "x_key": "city",
+                    "series": [
+                        {"data_key": "eligible_clicks", "label": "eligible_clicks"}
+                    ],
+                    "data": [
+                        {"city": "Chennai", "eligible_clicks": 118847},
+                        {"city": "Bengaluru", "eligible_clicks": 112837}
+                    ]
+                }
+            ]
+        }
+    )
 
 
 @app.get("/")
