@@ -146,6 +146,7 @@ The demonstration database still contains detailed advertising event records and
 - [Business Questions and Answers](reports/M2_business_questions_answers.md)
 - [Incrementality Analysis](reports/M3_incrementality_analysis.md)
 - [GenAI Evaluation Results](reports/M6_progress.md)
+- [Final Project Report](reports/FINAL_PROJECT_REPORT.md)
 
 ## Technology stack
 
