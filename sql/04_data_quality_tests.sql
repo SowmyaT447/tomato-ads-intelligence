@@ -75,3 +75,32 @@ SELECT
     COUNT(*) AS failed_records
 FROM fact_orders
 WHERE items_value_inr < 0;
+
+
+-- TEST 8: Required primary and foreign keys must not be NULL
+SELECT 'Non-null order_id' AS test_name, COUNT(*) AS failed_records
+FROM fact_orders WHERE order_id IS NULL
+UNION ALL
+SELECT 'Non-null restaurant_id in dim_restaurants', COUNT(*)
+FROM dim_restaurants WHERE restaurant_id IS NULL
+UNION ALL
+SELECT 'Non-null campaign_id in dim_campaigns', COUNT(*)
+FROM dim_campaigns WHERE campaign_id IS NULL
+UNION ALL
+SELECT 'Non-null restaurant_id in fact_orders', COUNT(*)
+FROM fact_orders WHERE restaurant_id IS NULL
+UNION ALL
+SELECT 'Non-null campaign_id in fact_ad_clicks', COUNT(*)
+FROM fact_ad_clicks WHERE campaign_id IS NULL
+UNION ALL
+SELECT 'Non-null click_id in fact_ad_clicks', COUNT(*)
+FROM fact_ad_clicks WHERE click_id IS NULL;
+
+-- TEST 9: Campaign dates must be valid
+SELECT 'Campaign start date <= end date' AS test_name, COUNT(*) AS failed_records
+FROM dim_campaigns
+WHERE start_date IS NULL OR end_date IS NULL OR start_date > end_date;
+
+-- TEST 10: Required order status must be populated
+SELECT 'Non-null order status' AS test_name, COUNT(*) AS failed_records
+FROM fact_orders WHERE status IS NULL;
