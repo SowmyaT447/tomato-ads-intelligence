@@ -8,6 +8,10 @@ An analytics and decision-support platform investigating Tomato Boost advertisin
 
 The project analyzes six months of advertising, orders, restaurant and session data from 6 April to 4 October 2026.
 
+### Overall project Week 21
+
+Overall GMV increased from ₹17,249,386 in Week 20 to ₹17,364,122 in Week 21, a rise of approximately 0.67%. This contrasts with Kolkata, where GMV declined by 20.91%.
+
 ### Key business findings
 
 - **804,508** eligible ad clicks across **35.09 million** impressions.
@@ -72,6 +76,13 @@ A read-only FastAPI analyst that accepts natural-language business questions and
 - Daily anomaly alerts.
 
 These outputs are analytical scenarios and investigation signals, not guaranteed business outcomes or causal estimates.
+
+### Bonus tool results
+
+- **Budget optimizer:** Estimated ₹26.79 lakh additional attributed revenue under historical ROAS assumptions. This is a scenario, not a causal forecast.
+- **GMV forecasting:** 28-day holdout WAPE of 5.68% across city-day predictions.
+- **Anomaly detection:** 31 alerts across nine cities, comprising 26 ad-spend spikes and five conversion drops.
+
 
 ## Repository structure
 
