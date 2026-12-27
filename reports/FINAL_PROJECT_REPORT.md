@@ -259,7 +259,8 @@ The GenAI analyst allows users to ask business questions in natural language and
 Key components include:
 
 - FastAPI backend.
-- Groq-hosted `openai/gpt-oss-120b` model.
+- Groq-hosted `openai/gpt-oss-120b` model as the primary provider.
+- Gemini fallback provider using the OpenAI-compatible API; live failover remains pending verification.
 - DuckDB analytical database.
 - SQL generation and validation.
 - Approved table and column controls.
@@ -270,7 +271,7 @@ The analyst endpoint is:
 
 `POST /api/ask`
 
-The API is available for local execution and testing. It is not presented as a publicly deployed API service.
+The FastAPI analyst is publicly deployed at https://tomato-ads-ai-analyst.onrender.com, with interactive API documentation at https://tomato-ads-ai-analyst.onrender.com/docs. The deployment URL is documented in the project README and M6 progress report. The latest deployment and Gemini failover behaviour should be confirmed with a live smoke test before describing the fallback as verified.
 
 ### 7.2 Evaluation Results
 
