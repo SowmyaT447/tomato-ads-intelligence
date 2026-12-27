@@ -8,6 +8,49 @@
 
 ---
 
+## CFO Memo — Executive Decision
+
+**Subject:** What Boost advertising is delivering — and what should change  
+**Project:** Tomato Ads Intelligence | **Period:** 6 April – 4 October 2026
+
+### Executive takeaway
+
+Boost is associated with substantial attributed revenue, but the available evidence does not establish a statistically significant incremental return. The business should optimise and experiment before making a broad pricing or budget expansion.
+
+### What the data tells us
+
+- **Advertising scale:** 804,508 eligible clicks from 35.09 million impressions, with ₹77.71 lakh eligible ad spend and a 2.29% CTR.
+- **Attributed performance:** 50,726 delivered orders generated ₹2.92 crore in seven-day attributed revenue, equivalent to **3.76x attributed ROAS**.
+- **Incrementality:** The Difference-in-Differences estimate is **0.48x incremental ROAS**, with a 95% confidence interval of **−0.30x to 1.26x** and a GMV p-value of 0.1904. The evidence is inconclusive; attributed ROAS should not be treated as causal return.
+- **Kolkata investigation:** Week 21 GMV declined by **20.91%** versus Week 20. Conversion-rate deterioration accounted for approximately **84.4%** of the decline in the Shapley decomposition. Android app version 7.4.0 showed an unusually high UPI failure rate of 64.47%; this is an observational signal requiring engineering validation.
+
+### Recommended business actions
+
+1. **Do not apply a blanket increase in Boost pricing or spend.** Test pricing and bidding changes through controlled experiments, measuring incremental revenue rather than attributed revenue alone.
+2. **Improve targeting selectively.** Prioritise campaigns and restaurant segments with stronger conversion and sustainable attributed performance, then validate reallocations with holdout tests before scaling.
+3. **Investigate the Kolkata payment issue.** Validate Android 7.4.0 UPI failures using gateway logs and transaction traces before deciding on a rollback or other corrective action.
+4. **Introduce an incrementality measurement plan.** Use randomized restaurant or campaign holdouts, monitor conversion and delivered orders, and compare incremental ROAS across segments.
+5. **Treat budget optimisation as a scenario, not a guarantee.** The estimated upside is based on historical ROAS assumptions.
+
+### CFO decision requested
+
+Approve controlled pricing and targeting experiments, prioritise the Kolkata payment investigation, and require incremental-lift evidence before committing to a broad Boost expansion.
+
+**Bottom line:** Boost shows promising attributed performance, but the next investment decision should be driven by experimentally validated incremental returns, not attribution alone.
+
+---
+
+## Supporting Analysis and Question Traceability
+
+- [M2 — 15 Business Questions, Answers and SQL references](M2_business_questions_answers.md)
+- [M2 — SQL Query Traceability Index](M2_SQL_query_index.md)
+- [M3 — Incrementality Analysis](M3_incrementality_analysis.md)
+- [M4 — Kolkata Week 21 Root-Cause Investigation](M4_project_week21_kolkata_root_cause.md)
+- [M6 — AI Analyst Evaluation and Deployment Status](M6_progress.md)
+- [Data Dictionary and Metric Definitions](DATA_DICTIONARY_AND_METRICS.md)
+
+---
+
 ## 1. Executive Summary
 
 This project analyses Tomato Ads' Boost advertising performance across nine cities over a six-month period. It combines advertising analytics, order attribution, business performance measurement, incrementality analysis, a focused investigation of a Week 21 GMV decline in Kolkata, and GenAI-powered analytical capabilities.
